@@ -5,27 +5,27 @@ import {
 } from "lucide-react";
 
 const photos = {
-  hero: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=1800&q=90",
-  ring: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=1000&q=88",
-  necklace: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1000&q=88",
-  earrings: "https://images.unsplash.com/photo-1630019852942-f89202989a59?auto=format&fit=crop&w=1000&q=88",
-  bracelet: "https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=1000&q=88",
-  story: "https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1400&q=88",
-  detail: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=1200&q=88"
+  hero: "/images/dubai-necklace.webp",
+  ring: "/images/dubai-ring.webp",
+  necklace: "/images/dubai-necklace.webp",
+  earrings: "/images/dubai-earrings.webp",
+  bracelet: "/images/dubai-bracelet.webp",
+  story: "/images/dubai-earrings.webp",
+  detail: "/images/dubai-ring.webp"
 };
 
 const categories = [
-  { name: "Кольца", image: photos.ring, count: "01", note: "Символ особенного" },
-  { name: "Колье", image: photos.necklace, count: "02", note: "Ближе к сердцу" },
-  { name: "Серьги", image: photos.earrings, count: "03", note: "Искусство деталей" },
-  { name: "Браслеты", image: photos.bracelet, count: "04", note: "Ваше движение" }
+  { name: "Кольца", image: photos.ring, count: "01", note: "Бриллиантовый акцент" },
+  { name: "Колье", image: photos.necklace, count: "02", note: "Драгоценное сияние" },
+  { name: "Серьги", image: photos.earrings, count: "03", note: "Искусство огранки" },
+  { name: "Браслеты", image: photos.bracelet, count: "04", note: "Сияние в движении" }
 ];
 
 const products = [
-  { id: 1, name: "The Solitaire", category: "Кольца", description: "Лаконичный силуэт и выразительный центральный камень. Украшение, в котором красота говорит сама за себя.", image: photos.ring, label: "ИЗБРАННОЕ" },
-  { id: 2, name: "Golden Line", category: "Колье", description: "Изящная линия света у линии декольте. Современная классика для особенных моментов.", image: photos.necklace, label: "ЭЛЕГАНТНОСТЬ" },
-  { id: 3, name: "Light Éclat", category: "Серьги", description: "Тонкая игра света и формы — выразительный акцент, который остаётся уместным всегда.", image: photos.earrings, label: "НОВАЯ ПОДБОРКА" },
-  { id: 4, name: "Signature", category: "Браслеты", description: "Украшение с характером: минималистичная эстетика и деликатное сияние.", image: photos.bracelet, label: "КЛАССИКА" }
+  { id: 1, name: "Dubai Royal Oval", category: "Кольца", description: "Крупный овальный центральный камень, сияющая дорожка по шинке и выразительная посадка — вдохновение роскошью Дубая.", image: photos.ring, label: "DUBAI DIAMOND" },
+  { id: 2, name: "Royal Cascade", category: "Колье", description: "Многоуровневая композиция из сияющих камней с эффектным центральным подвесом. Парадный акцент для особенного выхода.", image: photos.necklace, label: "DUBAI DIAMOND" },
+  { id: 3, name: "Pear Drop Éclat", category: "Серьги", description: "Удлинённый силуэт, грушевидные камни и каскадная посадка создают выразительную игру света при каждом движении.", image: photos.earrings, label: "DUBAI DIAMOND" },
+  { id: 4, name: "Eternal Tennis", category: "Браслеты", description: "Непрерывная линия круглых бриллиантовых акцентов — узнаваемая эстетика вечерней роскоши.", image: photos.bracelet, label: "DUBAI DIAMOND" }
 ];
 
 function BrandMark({ light = false }) {
@@ -52,10 +52,43 @@ function App() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      document.documentElement.style.setProperty("--scroll-progress", String(Math.min(window.scrollY / 1000, 1)));
+    };
+    const onPointerMove = (event) => {
+      document.documentElement.style.setProperty("--pointer-x", `${event.clientX}px`);
+      document.documentElement.style.setProperty("--pointer-y", `${event.clientY}px`);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    onScroll();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", onPointerMove);
+    };
   }, []);
+
+  useEffect(() => {
+    const targets = document.querySelectorAll(
+      ".intro-strip, .section-heading, .collection-card, .product-card, .story-visual, .story-copy, .promise-item, .contact-inner"
+    );
+    targets.forEach((node) => node.classList.add("reveal-on-scroll"));
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach((node) => node.classList.add("is-visible"));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+    targets.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [activeCategory]);
 
   useEffect(() => {
     document.body.style.overflow = selectedProduct || menuOpen ? "hidden" : "";
@@ -96,13 +129,26 @@ function App() {
       </header>
 
       <main>
+        <div className="ambient-cursor-glow" aria-hidden="true" />
         <section className="hero">
           <div className="hero-image" />
           <div className="hero-shade" />
+          <div className="hero-sparkles" aria-hidden="true">
+            {Array.from({ length: 26 }, (_, index) => (
+              <span key={index} style={{
+                left: `${(index * 37 + 9) % 100}%`,
+                top: `${(index * 61 + 7) % 100}%`,
+                animationDelay: `${(index % 8) * -0.55}s`,
+                animationDuration: `${3.2 + (index % 5) * 0.7}s`
+              }} />
+            ))}
+          </div>
+          <div className="hero-orbit hero-orbit-one" aria-hidden="true" />
+          <div className="hero-orbit hero-orbit-two" aria-hidden="true" />
           <div className="hero-content page-gutter">
-            <SectionEyebrow>THE ART OF RADIANCE</SectionEyebrow>
-            <h1>Ваше сияние.<br /><em>Вне времени.</em></h1>
-            <p className="hero-copy">Украшения, в которых встречаются безупречная эстетика, индивидуальность и искусство деталей.</p>
+            <SectionEyebrow>DUBAI DIAMOND COLLECTION</SectionEyebrow>
+            <h1>Роскошь Дубая.<br /><em>Бриллиантовый свет.</em></h1>
+            <p className="hero-copy">Выразительные силуэты, сияние камней и драгоценная эстетика восточной роскоши — в коллекции Fotimaxon Diamond.</p>
             <div className="hero-actions">
               <a href="#selection" className="button button-gold">Открыть коллекцию <ArrowUpRight size={16} /></a>
               <a href="#about" className="text-link-light">О ювелирном доме <ArrowRight size={15} /></a>
@@ -114,7 +160,7 @@ function App() {
         </section>
 
         <section className="intro-strip">
-          <p>Не просто украшение — <em>часть вашей истории.</em></p>
+          <p>Dubai Diamond — <em>искусство сиять ярче.</em></p>
           <div className="intro-ornament"><span /><Diamond size={16} /><span /></div>
           <p className="intro-caption">FOTIMAXON DIAMOND · TASHKENT</p>
         </section>
@@ -122,10 +168,10 @@ function App() {
         <section className="collections-section section-pad" id="collections">
           <div className="section-heading">
             <div>
-              <SectionEyebrow>ИСКУССТВО ВЫБИРАТЬ</SectionEyebrow>
-              <h2>Коллекции <em>для вас</em></h2>
+              <SectionEyebrow>THE DUBAI DIAMOND EDIT</SectionEyebrow>
+              <h2>Коллекции <em>бриллиантового света</em></h2>
             </div>
-            <p>Каждая деталь имеет значение.<br />Найдите ту, что откликается именно вам.</p>
+            <p>Кольца, колье, серьги и браслеты<br />в эстетике роскошных ювелирных домов Дубая.</p>
           </div>
           <div className="collection-grid">
             {categories.map((item) => (
@@ -147,10 +193,10 @@ function App() {
         <section className="selection-section section-pad" id="selection">
           <div className="section-heading selection-heading">
             <div>
-              <SectionEyebrow>CURATED WITH LOVE</SectionEyebrow>
-              <h2>Выбор <em>ювелирного дома</em></h2>
+              <SectionEyebrow>EXCLUSIVE DIAMOND MOOD</SectionEyebrow>
+              <h2>Dubai Diamond <em>selection</em></h2>
             </div>
-            <p>Вдохновение для вашего следующего<br />особенного момента.</p>
+            <p>Четыре направления сияния.<br />Одна эстетика — без компромиссов.</p>
           </div>
           <div className="filter-row" role="group" aria-label="Фильтр украшений">
             {["Все", "Кольца", "Колье", "Серьги", "Браслеты"].map((category) => (
@@ -189,10 +235,10 @@ function App() {
             <div className="story-image-caption"><span>THE BEAUTY IS IN THE DETAILS</span><Diamond size={15} /></div>
           </div>
           <div className="story-copy">
-            <SectionEyebrow>OUR PHILOSOPHY</SectionEyebrow>
-            <h2>Красота,<br /><em>которая остаётся.</em></h2>
-            <p className="story-lead">Настоящая роскошь не нуждается в громких словах. Она ощущается в линии, в блеске, в том самом мгновении, когда вы находите своё.</p>
-            <p className="story-description">Fotimaxon Diamond — пространство ювелирной эстетики, где внимание к деталям становится особым языком красоты. Мы верим, что украшение должно не менять вас, а раскрывать то, что уже делает вас неповторимой.</p>
+            <SectionEyebrow>THE DUBAI INSPIRED AESTHETIC</SectionEyebrow>
+            <h2>Бриллиантовая роскошь,<br /><em>вдохновлённая Дубаем.</em></h2>
+            <p className="story-lead">Смелый масштаб, выразительные камни и сияние, которое невозможно не заметить.</p>
+            <p className="story-description">Fotimaxon Diamond представляет ювелирную эстетику, вдохновлённую роскошью Дубая: эффектные кольца, сияющие колье, каскадные серьги и теннисные браслеты. Визуальные образы на этой версии сайта — концепт-подача коллекции; фактические характеристики и наличие подтверждаются отдельно.</p>
             <a href="#contact" className="button button-outline">Познакомиться ближе <ArrowUpRight size={16} /></a>
             <div className="story-signature">F<span>.</span>D</div>
           </div>
@@ -200,8 +246,8 @@ function App() {
 
         <section className="promise-section section-pad">
           <div className="promise-heading">
-            <SectionEyebrow>THE FOTIMAXON EXPERIENCE</SectionEyebrow>
-            <h2>Больше, чем <em>выбор украшения.</em></h2>
+            <SectionEyebrow>THE DUBAI DIAMOND EXPERIENCE</SectionEyebrow>
+            <h2>Сияние в каждой <em>драгоценной детали.</em></h2>
           </div>
           <div className="promise-grid">
             <div className="promise-item"><span className="promise-index">01</span><div className="promise-icon"><Diamond size={22} strokeWidth={1.2} /></div><h3>Индивидуальный подход</h3><p>Поможем найти украшение, которое гармонично дополнит ваш стиль и станет личной историей.</p></div>
@@ -213,9 +259,9 @@ function App() {
         <section className="contact-section" id="contact">
           <div className="contact-glow" />
           <div className="contact-inner">
-            <SectionEyebrow>LET YOUR STORY SHINE</SectionEyebrow>
-            <h2>Ваше особенное<br /><em>начинается здесь.</em></h2>
-            <p>Приходите за вдохновением. Мы поможем подобрать украшение, которое станет именно вашим.</p>
+            <SectionEyebrow>ENTER THE WORLD OF DIAMONDS</SectionEyebrow>
+            <h2>Почувствуйте<br /><em>роскошь Дубая.</em></h2>
+            <p>Откройте подборку Fotimaxon Diamond и найдите украшение, которое станет главным акцентом вашего образа.</p>
             <a className="button button-gold" href="#selection">Смотреть украшения <ArrowUpRight size={16} /></a>
             <span className="contact-footnote">БУТИК · ТАШКЕНТ</span>
           </div>
