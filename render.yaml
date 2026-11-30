@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: fotimaxon-diamond
+    runtime: static
+    repo: https://github.com/karimovabush-oss/FotimaxonDiamond
+    branch: main
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    autoDeployTrigger: commit
+    domains:
+      - fotimaxondiamond.uz
