@@ -5,3 +5,5 @@ playwright-report
 .DS_Store
 .env
 .env.local
+/artifacts/
+/pnpm-lock.yaml
