@@ -49,6 +49,43 @@ test("catalog search, brand filters, sorting, favorites and detail dialog work",
   await expect(cards).toHaveCount(12);
 });
 
+test("favorites are saved, restored after reload, and removed", async ({ page }) => {
+  await page.goto("/#/catalog");
+  const favorite = page.locator(".favorite-button").first();
+  await favorite.click();
+  await expect(favorite).toHaveClass(/is-favorite/);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("fotimaxon-favorites")))).toEqual([1]);
+
+  await page.reload();
+  const restoredFavorite = page.locator(".favorite-button").first();
+  await expect(restoredFavorite).toHaveClass(/is-favorite/);
+  await restoredFavorite.click();
+  await expect(restoredFavorite).not.toHaveClass(/is-favorite/);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("fotimaxon-favorites")))).toEqual([]);
+
+  await page.reload();
+  await expect(page.locator(".favorite-button").first()).not.toHaveClass(/is-favorite/);
+});
+
+test("favorites remain usable when localStorage is unavailable", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      get() {
+        throw new DOMException("Storage access denied", "SecurityError");
+      }
+    });
+  });
+  await page.goto("/#/catalog");
+
+  const favorite = page.locator(".favorite-button").first();
+  await favorite.click();
+  await expect(favorite).toHaveClass(/is-favorite/);
+  expect(errors).toEqual([]);
+});
+
 test("mobile filters expand and dialogs support Escape", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#/catalog");

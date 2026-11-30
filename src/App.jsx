@@ -314,6 +314,19 @@ function SectionEyebrow({ children }) {
   return <div className="eyebrow"><span />{children}</div>;
 }
 
+function readSavedFavorites() {
+  try {
+    const saved = window.localStorage.getItem("fotimaxon-favorites");
+    if (!saved) return [];
+    const parsed = JSON.parse(saved);
+    if (!Array.isArray(parsed)) return [];
+    const productIds = new Set(products.map((product) => product.id));
+    return [...new Set(parsed.filter((id) => productIds.has(id)))];
+  } catch {
+    return [];
+  }
+}
+
 function App() {
   const [language, setLanguage] = useState(() => {
     try {
@@ -330,7 +343,7 @@ function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("newest");
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [favorites, setFavorites] = useState([]);
+  const [favorites, setFavorites] = useState(readSavedFavorites);
   const [menuOpen, setMenuOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -353,6 +366,10 @@ function App() {
     try { window.localStorage.setItem("fotimaxon-language", language); } catch {}
     document.documentElement.lang = language === "uz" ? "uz" : language;
   }, [language]);
+
+  useEffect(() => {
+    try { window.localStorage.setItem("fotimaxon-favorites", JSON.stringify(favorites)); } catch {}
+  }, [favorites]);
 
   useEffect(() => {
     const onScroll = () => {
