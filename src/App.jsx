@@ -132,10 +132,11 @@ const i18n = {
     telegramDirect: "Личные сообщения", telegramDirectCopy: "Напишите консультанту для подбора украшения и уточнения деталей.",
     instagram: "Instagram", instagramCopy: "Официальный Instagram Fotimaxon — новости, украшения и новые коллекции.",
     instagramHandle: "@_fotimaxon_zuxraxon_", phoneValue: "+998 97 700 79 97", callUs: "Позвонить", whatsapp: "Написать в WhatsApp",
-    location: "Локация", locationValue: "Ташкент, Узбекистан", locationCopy: "Точный адрес бутика и часы работы будут опубликованы после подтверждения.",
+    location: "Адрес бутика", locationValue: "проспект Бунёдкор, 15/1, Чиланзарский район, Ташкент",
+    hours: "Часы работы", hoursValue: "с 10:00 до 19:30",
     phone: "Телефон / WhatsApp", email: "Электронная почта", pending: "Контакт будет добавлен после подтверждения",
     writeTelegram: "Написать в Telegram", openChannel: "Открыть канал", sendMessage: "Отправить сообщение",
-    contactNote: "Свяжитесь с нами по телефону, в WhatsApp, Telegram или Instagram. Точный адрес бутика и часы работы будут добавлены после подтверждения.",
+    contactNote: "Свяжитесь с нами по телефону, в WhatsApp, Telegram или Instagram.",
     modalRequest: "Запросить информацию", modalDetails: "Характеристики", modalGold: "Золото 750 пробы",
     close: "Закрыть", noPrice: "Стоимость и наличие уточняйте у консультанта",
     language: "Язык"
@@ -181,10 +182,11 @@ const i18n = {
     telegramDirect: "Direct messages", telegramDirectCopy: "Message our consultant for assistance and product details.",
     instagram: "Instagram", instagramCopy: "Follow Fotimaxon for jewellery, new collections and brand updates.",
     instagramHandle: "@_fotimaxon_zuxraxon_", phoneValue: "+998 97 700 79 97", callUs: "Call", whatsapp: "Message on WhatsApp",
-    location: "Location", locationValue: "Tashkent, Uzbekistan", locationCopy: "The boutique address and opening hours will be published once confirmed.",
+    location: "Boutique address", locationValue: "проспект Бунёдкор, 15/1, Чиланзарский район, Ташкент",
+    hours: "Opening hours", hoursValue: "10:00–19:30",
     phone: "Phone / WhatsApp", email: "Email", pending: "Contact details will be added once confirmed",
     writeTelegram: "Message on Telegram", openChannel: "Open channel", sendMessage: "Send a message",
-    contactNote: "Contact us by phone, WhatsApp, Telegram or Instagram. The boutique address and opening hours will be added once confirmed.",
+    contactNote: "Contact us by phone, WhatsApp, Telegram or Instagram.",
     modalRequest: "Request information", modalDetails: "Details", modalGold: "750 gold",
     close: "Close", noPrice: "Ask our consultant for price and availability",
     language: "Language"
@@ -230,10 +232,11 @@ const i18n = {
     telegramDirect: "Shaxsiy xabarlar", telegramDirectCopy: "Taqinchoq tanlash va batafsil ma’lumot uchun konsultantga yozing.",
     instagram: "Instagram", instagramCopy: "Fotimaxon yangiliklari, taqinchoqlar va yangi kolleksiyalar uchun Instagram sahifamizni kuzating.",
     instagramHandle: "@_fotimaxon_zuxraxon_", phoneValue: "+998 97 700 79 97", callUs: "Qo‘ng‘iroq qilish", whatsapp: "WhatsApp orqali yozish",
-    location: "Manzil", locationValue: "Toshkent, O‘zbekiston", locationCopy: "Butikning aniq manzili va ish vaqti tasdiqlangach e’lon qilinadi.",
+    location: "Butik manzili", locationValue: "проспект Бунёдкор, 15/1, Чиланзарский район, Ташкент",
+    hours: "Ish vaqti", hoursValue: "10:00 dan 19:30 gacha",
     phone: "Telefon / WhatsApp", email: "Elektron pochta", pending: "Ma’lumot tasdiqlangach qo‘shiladi",
     writeTelegram: "Telegram orqali yozish", openChannel: "Kanalni ochish", sendMessage: "Xabar yuborish",
-    contactNote: "Biz bilan telefon, WhatsApp, Telegram yoki Instagram orqali bog‘laning. Butikning aniq manzili va ish vaqti tasdiqlangach qo‘shiladi.",
+    contactNote: "Biz bilan telefon, WhatsApp, Telegram yoki Instagram orqali bog‘laning.",
     modalRequest: "Ma’lumot so‘rash", modalDetails: "Xususiyatlar", modalGold: "750 probali oltin",
     close: "Yopish", noPrice: "Narx va mavjudlikni konsultantdan aniqlang",
     language: "Til"
@@ -651,13 +654,13 @@ function App() {
                 <span className="contact-card-icon"><Instagram size={24} /></span><span className="contact-card-label">{t.instagram}</span><strong>{t.instagramHandle}</strong><p>{t.instagramCopy}</p><span className="contact-card-action">{t.instagram} <ArrowUpRight size={16} /></span>
               </a>
               <div className="contact-card contact-card-muted">
-                <span className="contact-card-icon"><MapPin size={24} /></span><span className="contact-card-label">{t.location}</span><strong>{t.locationValue}</strong><p>{t.locationCopy}</p>
+                <span className="contact-card-icon"><MapPin size={24} /></span><span className="contact-card-label">{t.location}</span><strong>{t.locationValue}</strong>
               </div>
             </div>
             <div className="contact-details-strip">
               <div><Phone size={18} /><span><strong>{t.phone}</strong><a href="tel:+998977007997">{t.phoneValue}</a><a href="https://wa.me/998977007997" target="_blank" rel="noreferrer">{t.whatsapp} <ArrowUpRight size={12} /></a></span></div>
               <div><Mail size={18} /><span><strong>{t.email}</strong><small>{t.pending}</small></span></div>
-              <div><Clock3 size={18} /><span><strong>{t.location}</strong><small>{t.locationCopy}</small></span></div>
+              <div><Clock3 size={18} /><span><strong>{t.hours}</strong><small>{t.hoursValue}</small></span></div>
             </div>
             <div className="contact-note"><Sparkles size={18} /><p>{t.contactNote}</p></div>
           </section>
