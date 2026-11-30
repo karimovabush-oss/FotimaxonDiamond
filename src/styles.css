@@ -1103,3 +1103,13 @@ a.contact-card:hover {
   .contact-details-strip { padding: 19px; }
   .page-about .story-section { padding-top: 0; }
 }
+
+
+.contact-details-strip a {
+  color: #9b8050;
+  font: 9px/1.6 "DM Sans", sans-serif;
+  text-decoration: none;
+  transition: color .2s;
+}
+.contact-details-strip a:hover { color: #5d4525; text-decoration: underline; }
+.contact-details-strip a + a { margin-top: 2px; }
