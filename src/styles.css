@@ -499,3 +499,22 @@ body::after {
   }
   .reveal-on-scroll { opacity: 1; transform: none; transition: none; }
 }
+
+/* High-resolution emerald-and-diamond product photography */
+.hero-image {
+  background-image: url("https://images.pexels.com/photos/32988525/pexels-photo-32988525.jpeg?auto=compress&cs=tinysrgb&w=2400");
+  background-size: cover;
+  background-position: center 48%;
+}
+.story-visual img {
+  object-fit: cover;
+  object-position: center 48%;
+  image-rendering: auto;
+  filter: saturate(.98) contrast(1.05);
+}
+.story-visual {
+  background: #09231d;
+}
+@media (min-width: 1400px) {
+  .story-visual img { min-height: 700px; }
+}
