@@ -22,6 +22,7 @@ test("all routes and languages render without runtime errors", async ({ page }) 
 });
 
 test("catalog search, brand filters, sorting, favorites and detail dialog work", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/#/catalog");
   const cards = page.locator(".catalog-product-grid .product-card");
   await expect(cards).toHaveCount(12);
@@ -35,6 +36,7 @@ test("catalog search, brand filters, sorting, favorites and detail dialog work",
   await expect(page.locator(".product-modal")).toContainText("Move Uno");
   await expect(page.locator(".product-modal a")).toHaveAttribute("href", "https://t.me/fotimaxon_gold");
   await page.locator(".modal-close").click();
+  await expect(page.locator(".modal-backdrop")).toHaveClass(/is-closing/);
   await expect(page.locator(".product-modal")).toHaveCount(0);
   await page.locator(".catalog-search input").fill("");
   await page.locator(".filter-option").filter({ hasText: "Messika" }).locator("input").check();
@@ -182,6 +184,8 @@ test("luxury motion supports desktop, touch and reduced-motion users", async ({ 
   await card.locator(".product-image-button").click();
   await expect(page.locator(".product-modal")).toHaveCSS("animation-name", "modalPanelIn");
   await page.keyboard.press("Escape");
+  await expect(page.locator(".modal-backdrop")).toHaveClass(/is-closing/);
+  await expect(page.locator(".product-modal")).toHaveCount(0);
 
   const touchContext = await browser.newContext({
     isMobile: true,
@@ -222,4 +226,29 @@ test("hero preserves image proportions and reduced-motion visibility", async ({ 
       imageBounds.y + imageBounds.height > titleBounds.y;
     expect(overlaps, `Hero title must not overlap jewelry at ${width}px`).toBe(false);
   }
+});
+
+test("hero visual stays layout-stable during the staged reveal", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#/");
+  await expect(page.locator(".hero-visual")).toBeVisible();
+  await expect.poll(() => page.locator(".hero-visual").evaluate((node) =>
+    getComputedStyle(node, "::after").animationName
+  )).toBe("heroFrameSweep");
+
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    window.__heroLayoutShift = 0;
+    const observer = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        if (!entry.hadRecentInput) window.__heroLayoutShift += entry.value;
+      }
+    });
+    observer.observe({ type: "layout-shift", buffered: false });
+  });
+  await page.waitForTimeout(2200);
+  const layoutShift = await page.evaluate(() => window.__heroLayoutShift);
+  expect(layoutShift).toBeLessThan(0.01);
 });

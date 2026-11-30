@@ -343,6 +343,7 @@ function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("newest");
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [isProductClosing, setIsProductClosing] = useState(false);
   const [favorites, setFavorites] = useState(readSavedFavorites);
   const [menuOpen, setMenuOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -350,11 +351,33 @@ function App() {
   const overlayRef = useRef(null);
   const t = i18n[language];
 
+  const openProduct = (product) => {
+    setIsProductClosing(false);
+    setSelectedProduct(product);
+  };
+
+  const closeProduct = () => {
+    if (!selectedProduct || isProductClosing) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setSelectedProduct(null);
+      setIsProductClosing(false);
+      return;
+    }
+    setIsProductClosing(true);
+  };
+
+  const finishProductClose = (event) => {
+    if (event.target !== event.currentTarget || event.animationName !== "modalScrimOut") return;
+    setSelectedProduct(null);
+    setIsProductClosing(false);
+  };
+
   useEffect(() => {
     const onHashChange = () => {
       setPage(getPageFromHash());
       setMenuOpen(false);
       setSelectedProduct(null);
+      setIsProductClosing(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
     window.addEventListener("hashchange", onHashChange);
@@ -396,7 +419,7 @@ function App() {
     focusables()[0]?.focus();
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
-        setSelectedProduct(null);
+        closeProduct();
         setMenuOpen(false);
       } else if (event.key === "Tab") {
         const elements = focusables();
@@ -504,7 +527,7 @@ function App() {
       key={item.id}
       style={{ "--reveal-delay": `${Math.min(index * 65, 260)}ms` }}
     >
-      <button className="product-image-button" onClick={() => setSelectedProduct(item)} aria-label={t.details + ": " + item.name}>
+      <button className="product-image-button" onClick={() => openProduct(item)} aria-label={t.details + ": " + item.name}>
         <img src={item.image} alt={item.name} loading="lazy" />
         <span className="product-label">{item.brand}</span>
         <span className="product-view">{t.details} <ArrowUpRight size={14} /></span>
@@ -515,7 +538,7 @@ function App() {
       <div className="catalog-product-meta"><span>{item.brand}</span><small>{typeLabel(item.type)}</small></div>
       <div className="product-info">
         <div><h3>{item.name}</h3></div>
-        <button className="product-more" onClick={() => setSelectedProduct(item)} aria-label={t.details + ": " + item.name}><ArrowUpRight size={19} /></button>
+        <button className="product-more" onClick={() => openProduct(item)} aria-label={t.details + ": " + item.name}><ArrowUpRight size={19} /></button>
       </div>
       <div className="catalog-stones">{item.stones.map(stoneLabel).join(" · ")}</div>
       <div className="catalog-product-spec">{t.goldSpec} <span>·</span> {t.diamondSpec}</div>
@@ -574,7 +597,9 @@ function App() {
       {page === "home" && (
         <main>
           <section className="hero">
-            <img className="hero-image" src={photos.hero} alt="" aria-hidden="true" decoding="async" />
+            <div className="hero-visual" aria-hidden="true">
+              <img className="hero-image" src={photos.hero} alt="" decoding="async" />
+            </div>
             <div className="hero-content page-gutter">
               <SectionEyebrow>{t.heroEyebrow}</SectionEyebrow>
               <h1>{t.heroTitle}<br /><em>{t.heroTitleEm}</em></h1>
@@ -786,9 +811,21 @@ function App() {
       )}
 
       {selectedProduct && (
-        <div className="modal-backdrop" role="presentation" onClick={() => setSelectedProduct(null)}>
-          <div className="product-modal" ref={overlayRef} role="dialog" aria-modal="true" aria-label={selectedProduct.name} onClick={(event) => event.stopPropagation()}>
-            <button className="modal-close icon-button" onClick={() => setSelectedProduct(null)} aria-label={t.close}><X size={20} /></button>
+        <div
+          className={"modal-backdrop" + (isProductClosing ? " is-closing" : "")}
+          role="presentation"
+          onClick={(event) => { if (event.target === event.currentTarget) closeProduct(); }}
+          onAnimationEnd={finishProductClose}
+        >
+          <div
+            className={"product-modal" + (isProductClosing ? " is-closing" : "")}
+            ref={overlayRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedProduct.name}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button className="modal-close icon-button" onClick={closeProduct} aria-label={t.close}><X size={20} /></button>
             <div className="modal-image"><img src={selectedProduct.image} alt={selectedProduct.name} /></div>
             <div className="modal-copy">
               <SectionEyebrow>{selectedProduct.brand} · {typeLabel(selectedProduct.type)}</SectionEyebrow>
