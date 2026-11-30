@@ -502,7 +502,7 @@ body::after {
 
 /* High-resolution emerald-and-diamond product photography */
 .hero-image {
-  background-image: url("https://images.pexels.com/photos/32988525/pexels-photo-32988525.jpeg?auto=compress&cs=tinysrgb&w=2400");
+  background-image: url("https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=2200&q=95");
   background-size: cover;
   background-position: center 48%;
 }
@@ -517,4 +517,11 @@ body::after {
 }
 @media (min-width: 1400px) {
   .story-visual img { min-height: 700px; }
+}
+
+@media (max-width: 700px) {
+  .hero-image {
+    background-size: cover;
+    background-position: 62% center;
+  }
 }
