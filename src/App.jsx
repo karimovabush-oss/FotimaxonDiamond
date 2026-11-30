@@ -130,11 +130,12 @@ const i18n = {
     socialTitle: "Мы на связи", socialCopy: "Выберите удобный способ связаться с Fotimaxon Diamond.",
     telegramChannel: "Telegram-канал", telegramChannelCopy: "Коллекции, новые поступления и новости бренда.",
     telegramDirect: "Личные сообщения", telegramDirectCopy: "Напишите консультанту для подбора украшения и уточнения деталей.",
-    instagram: "Instagram", instagramCopy: "Официальная ссылка на Instagram будет добавлена после подтверждения аккаунта.",
+    instagram: "Instagram", instagramCopy: "Официальный Instagram Fotimaxon — новости, украшения и новые коллекции.",
+    instagramHandle: "@_fotimaxon_zuxraxon_", phoneValue: "+998 97 700 79 97", callUs: "Позвонить", whatsapp: "Написать в WhatsApp",
     location: "Локация", locationValue: "Ташкент, Узбекистан", locationCopy: "Точный адрес бутика и часы работы будут опубликованы после подтверждения.",
     phone: "Телефон / WhatsApp", email: "Электронная почта", pending: "Контакт будет добавлен после подтверждения",
     writeTelegram: "Написать в Telegram", openChannel: "Открыть канал", sendMessage: "Отправить сообщение",
-    contactNote: "Чтобы мы могли ответить быстрее, напишите нам в Telegram. Instagram, телефон, WhatsApp, адрес бутика и часы работы будут добавлены после подтверждения официальных данных.",
+    contactNote: "Свяжитесь с нами по телефону, в WhatsApp, Telegram или Instagram. Точный адрес бутика и часы работы будут добавлены после подтверждения.",
     modalRequest: "Запросить информацию", modalDetails: "Характеристики", modalGold: "Золото 750 пробы",
     close: "Закрыть", noPrice: "Стоимость и наличие уточняйте у консультанта",
     language: "Язык"
@@ -178,11 +179,12 @@ const i18n = {
     socialTitle: "Connect with us", socialCopy: "Choose the most convenient way to contact Fotimaxon Diamond.",
     telegramChannel: "Telegram channel", telegramChannelCopy: "Collections, new arrivals and brand updates.",
     telegramDirect: "Direct messages", telegramDirectCopy: "Message our consultant for assistance and product details.",
-    instagram: "Instagram", instagramCopy: "The official Instagram link will be added once the account is confirmed.",
+    instagram: "Instagram", instagramCopy: "Follow Fotimaxon for jewellery, new collections and brand updates.",
+    instagramHandle: "@_fotimaxon_zuxraxon_", phoneValue: "+998 97 700 79 97", callUs: "Call", whatsapp: "Message on WhatsApp",
     location: "Location", locationValue: "Tashkent, Uzbekistan", locationCopy: "The boutique address and opening hours will be published once confirmed.",
     phone: "Phone / WhatsApp", email: "Email", pending: "Contact details will be added once confirmed",
     writeTelegram: "Message on Telegram", openChannel: "Open channel", sendMessage: "Send a message",
-    contactNote: "For the quickest response, message us on Telegram. Instagram, phone, WhatsApp, boutique address and opening hours will be added once the official details are confirmed.",
+    contactNote: "Contact us by phone, WhatsApp, Telegram or Instagram. The boutique address and opening hours will be added once confirmed.",
     modalRequest: "Request information", modalDetails: "Details", modalGold: "750 gold",
     close: "Close", noPrice: "Ask our consultant for price and availability",
     language: "Language"
@@ -226,11 +228,12 @@ const i18n = {
     socialTitle: "Biz bilan aloqada bo‘ling", socialCopy: "Fotimaxon Diamond bilan bog‘lanish uchun qulay usulni tanlang.",
     telegramChannel: "Telegram kanal", telegramChannelCopy: "Kolleksiyalar, yangi kelgan buyumlar va brend yangiliklari.",
     telegramDirect: "Shaxsiy xabarlar", telegramDirectCopy: "Taqinchoq tanlash va batafsil ma’lumot uchun konsultantga yozing.",
-    instagram: "Instagram", instagramCopy: "Rasmiy Instagram havolasi akkaunt tasdiqlangach qo‘shiladi.",
+    instagram: "Instagram", instagramCopy: "Fotimaxon yangiliklari, taqinchoqlar va yangi kolleksiyalar uchun Instagram sahifamizni kuzating.",
+    instagramHandle: "@_fotimaxon_zuxraxon_", phoneValue: "+998 97 700 79 97", callUs: "Qo‘ng‘iroq qilish", whatsapp: "WhatsApp orqali yozish",
     location: "Manzil", locationValue: "Toshkent, O‘zbekiston", locationCopy: "Butikning aniq manzili va ish vaqti tasdiqlangach e’lon qilinadi.",
     phone: "Telefon / WhatsApp", email: "Elektron pochta", pending: "Ma’lumot tasdiqlangach qo‘shiladi",
     writeTelegram: "Telegram orqali yozish", openChannel: "Kanalni ochish", sendMessage: "Xabar yuborish",
-    contactNote: "Tezroq javob olish uchun Telegram orqali yozing. Instagram, telefon, WhatsApp, butik manzili va ish vaqti rasmiy ma’lumotlar tasdiqlangach qo‘shiladi.",
+    contactNote: "Biz bilan telefon, WhatsApp, Telegram yoki Instagram orqali bog‘laning. Butikning aniq manzili va ish vaqti tasdiqlangach qo‘shiladi.",
     modalRequest: "Ma’lumot so‘rash", modalDetails: "Xususiyatlar", modalGold: "750 probali oltin",
     close: "Yopish", noPrice: "Narx va mavjudlikni konsultantdan aniqlang",
     language: "Til"
@@ -639,15 +642,15 @@ function App() {
               <a className="contact-card" href="https://t.me/fotimaxon_gold" target="_blank" rel="noreferrer">
                 <span className="contact-card-icon"><MessageCircle size={24} /></span><span className="contact-card-label">{t.telegramDirect}</span><strong>@fotimaxon_gold</strong><p>{t.telegramDirectCopy}</p><span className="contact-card-action">{t.writeTelegram} <ArrowUpRight size={16} /></span>
               </a>
-              <div className="contact-card contact-card-muted">
-                <span className="contact-card-icon"><Instagram size={24} /></span><span className="contact-card-label">{t.instagram}</span><strong>Instagram</strong><p>{t.instagramCopy}</p><span className="contact-card-pending">{t.pending}</span>
-              </div>
+              <a className="contact-card contact-card-muted" href="https://www.instagram.com/_fotimaxon_zuxraxon_/" target="_blank" rel="noreferrer">
+                <span className="contact-card-icon"><Instagram size={24} /></span><span className="contact-card-label">{t.instagram}</span><strong>{t.instagramHandle}</strong><p>{t.instagramCopy}</p><span className="contact-card-action">{t.instagram} <ArrowUpRight size={16} /></span>
+              </a>
               <div className="contact-card contact-card-muted">
                 <span className="contact-card-icon"><MapPin size={24} /></span><span className="contact-card-label">{t.location}</span><strong>{t.locationValue}</strong><p>{t.locationCopy}</p>
               </div>
             </div>
             <div className="contact-details-strip">
-              <div><Phone size={18} /><span><strong>{t.phone}</strong><small>{t.pending}</small></span></div>
+              <div><Phone size={18} /><span><strong>{t.phone}</strong><a href="tel:+998977007997">{t.phoneValue}</a><a href="https://wa.me/998977007997" target="_blank" rel="noreferrer">{t.whatsapp} <ArrowUpRight size={12} /></a></span></div>
               <div><Mail size={18} /><span><strong>{t.email}</strong><small>{t.pending}</small></span></div>
               <div><Clock3 size={18} /><span><strong>{t.location}</strong><small>{t.locationCopy}</small></span></div>
             </div>
