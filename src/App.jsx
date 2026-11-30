@@ -48,13 +48,6 @@ const products = [
   { id: 12, name: "Topaz Bloom", brand: "Baku Brilliant", category: "Броши", stones: ["Бриллиант", "Топаз"], description: "Брошь с ярким полудрагоценным камнем в бриллиантовой оправе.", image: photos.detail, label: "BAKU BRILLIANT", created: 1 }
 ];
 
-const products = [
-  { id: 1, name: "Dubai Royal Oval", category: "Кольца", description: "Крупный овальный центральный камень, сияющая дорожка по шинке и выразительная посадка — вдохновение роскошью Дубая.", image: photos.ring, label: "DUBAI DIAMOND" },
-  { id: 2, name: "Royal Cascade", category: "Колье", description: "Многоуровневая композиция из сияющих камней с эффектным центральным подвесом. Парадный акцент для особенного выхода.", image: photos.necklace, label: "DUBAI DIAMOND" },
-  { id: 3, name: "Pear Drop Éclat", category: "Серьги", description: "Удлинённый силуэт, грушевидные камни и каскадная посадка создают выразительную игру света при каждом движении.", image: photos.earrings, label: "DUBAI DIAMOND" },
-  { id: 4, name: "Eternal Tennis", category: "Браслеты", description: "Непрерывная линия круглых бриллиантовых акцентов — узнаваемая эстетика вечерней роскоши.", image: photos.bracelet, label: "DUBAI DIAMOND" }
-];
-
 function BrandMark({ light = false }) {
   return (
     <a className={`brand-mark ${light ? "brand-mark-light" : ""}`} href="#top" aria-label="Fotimaxon Diamond — на главную">
