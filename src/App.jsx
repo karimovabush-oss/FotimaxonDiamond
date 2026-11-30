@@ -1,56 +1,276 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronUp,
-  Diamond, Gem, Heart, Menu, Search, SlidersHorizontal, Sparkles, X
+  ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Diamond,
+  Gem, Heart, Instagram, Menu, Search, Send, SlidersHorizontal, Sparkles,
+  X, MapPin, Mail, Phone, MessageCircle, Clock3
 } from "lucide-react";
 
 const photos = {
   hero: "https://images.pexels.com/photos/32988525/pexels-photo-32988525.jpeg?auto=compress&cs=tinysrgb&w=2400",
   ring: "/images/dubai-ring.webp",
-  necklace: "https://images.pexels.com/photos/32988525/pexels-photo-32988525.jpeg?auto=compress&cs=tinysrgb&w=1600",
+  necklace: "https://images.pexels.com/photos/32988525/pexels-photo-32988525.jpeg?auto=compress&cs=tinysrgb&w=1800",
   earrings: "/images/dubai-earrings-v3.webp",
   bracelet: "/images/dubai-bracelet-v3.webp",
   story: "https://images.pexels.com/photos/32988525/pexels-photo-32988525.jpeg?auto=compress&cs=tinysrgb&w=2400",
-  detail: "/images/dubai-ring.webp"
+  watch: "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=1400&q=90",
+  watchGold: "https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=1400&q=90"
 };
 
 const productTypes = [
-  "Кольца", "Серьги", "Подвесы", "Шармы", "Браслеты",
-  "Колье и цепи", "Броши", "Часы", "Другое"
+  "Rings", "Earrings", "Pendants", "Charms", "Bracelets",
+  "Necklaces & chains", "Brooches", "Watches", "Other"
 ];
 
 const brands = ["Messika", "Dior", "Van Cleef & Arpels", "Baku Brilliant"];
-
 const gemstones = [
-  "Бриллиант", "Изумруд", "Сапфир", "Рубин",
-  "Аметист", "Топаз", "Хризолит", "Цитрин", "Гранат"
-];
-
-const categories = [
-  { name: "Кольца", image: photos.ring, count: "01", note: "Бриллиантовый акцент" },
-  { name: "Серьги", image: photos.earrings, count: "02", note: "Искусство огранки" },
-  { name: "Колье и цепи", image: photos.necklace, count: "03", note: "Драгоценное сияние" },
-  { name: "Часы", image: "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=1000&q=90", count: "04", note: "Ювелирная механика" }
+  "Diamond", "Emerald", "Sapphire", "Ruby", "Amethyst",
+  "Topaz", "Peridot", "Citrine", "Garnet"
 ];
 
 const products = [
-  { id: 1, name: "Move Uno", brand: "Messika", category: "Кольца", stones: ["Бриллиант"], description: "Лаконичное кольцо с подвижными бриллиантовыми акцентами в современной ювелирной эстетике.", image: photos.ring, label: "MESSIKA", created: 12 },
-  { id: 2, name: "Move Classique", brand: "Messika", category: "Колье и цепи", stones: ["Бриллиант"], description: "Изящное колье с лаконичным бриллиантовым мотивом для повседневного и вечернего образа.", image: photos.necklace, label: "MESSIKA", created: 11 },
-  { id: 3, name: "Move Joaillerie", brand: "Messika", category: "Браслеты", stones: ["Бриллиант", "Сапфир"], description: "Браслет с выразительной дорожкой камней и современным силуэтом.", image: photos.bracelet, label: "MESSIKA", created: 10 },
-  { id: 4, name: "Rose des Vents", brand: "Dior", category: "Подвесы", stones: ["Бриллиант", "Сапфир"], description: "Подвес с графичным мотивом и цветным драгоценным акцентом.", image: photos.detail, label: "DIOR", created: 9 },
-  { id: 5, name: "Dior Joaillerie", brand: "Dior", category: "Серьги", stones: ["Бриллиант", "Аметист"], description: "Парные серьги с сияющими вставками и насыщенным цветовым акцентом.", image: photos.earrings, label: "DIOR", created: 8 },
-  { id: 6, name: "La D de Dior", brand: "Dior", category: "Часы", stones: ["Бриллиант", "Сапфир"], description: "Ювелирные часы с бриллиантовыми деталями и элегантным циферблатом.", image: "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=1200&q=90", label: "DIOR", created: 7 },
-  { id: 7, name: "Alhambra Éclat", brand: "Van Cleef & Arpels", category: "Колье и цепи", stones: ["Бриллиант", "Изумруд"], description: "Колье с узнаваемым четырёхлистным мотивом и драгоценными зелёными акцентами.", image: photos.necklace, label: "VAN CLEEF & ARPELS", created: 6 },
-  { id: 8, name: "Perlée Signature", brand: "Van Cleef & Arpels", category: "Кольца", stones: ["Бриллиант", "Гранат"], description: "Кольцо с деликатной фактурой и выразительным цветным камнем.", image: photos.ring, label: "VAN CLEEF & ARPELS", created: 5 },
-  { id: 9, name: "Charms Joaillerie", brand: "Van Cleef & Arpels", category: "Часы", stones: ["Бриллиант", "Рубин"], description: "Часы с декоративными драгоценными акцентами и утончённой подачей.", image: "https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=1200&q=90", label: "VAN CLEEF & ARPELS", created: 4 },
-  { id: 10, name: "Emerald Royal", brand: "Baku Brilliant", category: "Кольца", stones: ["Бриллиант", "Изумруд"], description: "Кольцо с центральным изумрудом и бриллиантовым обрамлением.", image: photos.ring, label: "BAKU BRILLIANT", created: 3 },
-  { id: 11, name: "Sapphire Wings", brand: "Baku Brilliant", category: "Серьги", stones: ["Бриллиант", "Сапфир"], description: "Серьги с глубоким синим оттенком сапфиров и сияющими акцентами.", image: photos.earrings, label: "BAKU BRILLIANT", created: 2 },
-  { id: 12, name: "Topaz Bloom", brand: "Baku Brilliant", category: "Броши", stones: ["Бриллиант", "Топаз"], description: "Брошь с ярким полудрагоценным камнем в бриллиантовой оправе.", image: photos.detail, label: "BAKU BRILLIANT", created: 1 }
+  { id: 1, name: "Move Uno", brand: "Messika", type: "Rings", stones: ["Diamond"], image: photos.ring, desc: {
+    ru: "Кольцо с выразительной центральной огранкой и бриллиантовым сиянием по шинке.",
+    en: "A statement ring with a brilliant-cut centre and a sparkling diamond-set band.",
+    uz: "Markaziy nafis qirrali tosh va brilliantlar bilan bezatilgan nafis uzuk."
+  }},
+  { id: 2, name: "Move Classique", brand: "Messika", type: "Necklaces & chains", stones: ["Diamond"], image: photos.necklace, desc: {
+    ru: "Изящное колье с бриллиантовым акцентом для повседневного и вечернего образа.",
+    en: "An elegant diamond-accent necklace for day-to-evening styling.",
+    uz: "Kundalik va kechki obraz uchun brilliant aksentli nafis marjon."
+  }},
+  { id: 3, name: "Move Joaillerie", brand: "Messika", type: "Bracelets", stones: ["Diamond", "Sapphire"], image: photos.bracelet, desc: {
+    ru: "Браслет с выразительной линией камней и современным силуэтом.",
+    en: "A modern bracelet defined by a striking line of precious stones.",
+    uz: "Qimmatbaho toshlar qatori va zamonaviy shaklga ega bilaguzuk."
+  }},
+  { id: 4, name: "Rose des Vents", brand: "Dior", type: "Pendants", stones: ["Diamond", "Sapphire"], image: photos.ring, desc: {
+    ru: "Подвес с графичным мотивом и глубоким цветным акцентом.",
+    en: "A pendant with a graphic motif and a rich coloured-stone accent.",
+    uz: "Grafik naqsh va chuqur rangli tosh aksentiga ega kulon."
+  }},
+  { id: 5, name: "Dior Joaillerie", brand: "Dior", type: "Earrings", stones: ["Diamond", "Amethyst"], image: photos.earrings, desc: {
+    ru: "Серьги с сияющими вставками и утончённым цветовым акцентом.",
+    en: "Earrings with luminous stones and a refined touch of colour.",
+    uz: "Yorqin toshlar va nafis rang aksentiga ega ziraklar."
+  }},
+  { id: 6, name: "La D de Dior", brand: "Dior", type: "Watches", stones: ["Diamond", "Sapphire"], image: photos.watch, desc: {
+    ru: "Ювелирные часы с бриллиантовыми деталями и элегантным циферблатом.",
+    en: "A jewellery watch with diamond details and an elegant dial.",
+    uz: "Brilliant detallari va nafis siferblatga ega zargarlik soati."
+  }},
+  { id: 7, name: "Alhambra Éclat", brand: "Van Cleef & Arpels", type: "Necklaces & chains", stones: ["Diamond", "Emerald"], image: photos.necklace, desc: {
+    ru: "Колье с четырёхлистным мотивом и драгоценными зелёными акцентами.",
+    en: "A necklace with a four-leaf motif and precious green accents.",
+    uz: "To‘rt bargli naqsh va yashil qimmatbaho tosh aksentlariga ega marjon."
+  }},
+  { id: 8, name: "Perlée Signature", brand: "Van Cleef & Arpels", type: "Rings", stones: ["Diamond", "Garnet"], image: photos.ring, desc: {
+    ru: "Кольцо с деликатной фактурой и выразительным цветным камнем.",
+    en: "A ring with delicate texture and a distinctive coloured gemstone.",
+    uz: "Nafis tekstura va yorqin rangli qimmatbaho toshga ega uzuk."
+  }},
+  { id: 9, name: "Charms Joaillerie", brand: "Van Cleef & Arpels", type: "Watches", stones: ["Diamond", "Ruby"], image: photos.watchGold, desc: {
+    ru: "Часы с декоративными драгоценными акцентами и утончённой подачей.",
+    en: "A watch with decorative gemstone accents and a refined finish.",
+    uz: "Bezakli qimmatbaho tosh aksentlari va nafis ko‘rinishga ega soat."
+  }},
+  { id: 10, name: "Emerald Royal", brand: "Baku Brilliant", type: "Rings", stones: ["Diamond", "Emerald"], image: photos.ring, desc: {
+    ru: "Кольцо с центральным изумрудным акцентом и бриллиантовым обрамлением.",
+    en: "A ring centred on an emerald accent framed by brilliant diamonds.",
+    uz: "Markazida zumrad aksenti va brilliant gardishli uzuk."
+  }},
+  { id: 11, name: "Sapphire Wings", brand: "Baku Brilliant", type: "Earrings", stones: ["Diamond", "Sapphire"], image: photos.earrings, desc: {
+    ru: "Серьги с глубокими синими оттенками сапфиров и сияющими деталями.",
+    en: "Earrings featuring deep blue sapphire tones and brilliant details.",
+    uz: "To‘q ko‘k safir tuslari va yaltiragan detallarga ega ziraklar."
+  }},
+  { id: 12, name: "Topaz Bloom", brand: "Baku Brilliant", type: "Brooches", stones: ["Diamond", "Topaz"], image: photos.detail || photos.ring, desc: {
+    ru: "Брошь с ярким полудрагоценным камнем в бриллиантовой оправе.",
+    en: "A brooch with a vivid semi-precious stone in a diamond setting.",
+    uz: "Brilliant gardishdagi yorqin yarim qimmatbaho toshli brosh."
+  }}
 ];
+
+const i18n = {
+  ru: {
+    navHome: "Главная", navCatalog: "Каталог", navAbout: "О компании", navContacts: "Контакты",
+    appointment: "Консультация", topLine: "ЮВЕЛИРНОЕ ИСКУССТВО В ДЕТАЛЯХ", city: "ТАШКЕНТ",
+    heroEyebrow: "DUBAI DIAMOND COLLECTION", heroTitle: "Роскошь Дубая.", heroTitleEm: "Бриллиантовый свет.",
+    heroCopy: "Выразительные силуэты, сияние камней и драгоценная эстетика восточной роскоши — в коллекции Fotimaxon Diamond.",
+    heroButton: "Открыть каталог", heroAbout: "О ювелирном доме", scroll: "ПРОКРУТИТЬ",
+    intro: "Dubai Diamond —", introEm: "искусство сиять ярче.",
+    collectionEyebrow: "THE DUBAI DIAMOND EDIT", collectionTitle: "Коллекции", collectionTitleEm: "бриллиантового света",
+    collectionCopy: "Выберите направление и откройте для себя мир Fotimaxon Diamond.",
+    collectionNotes: ["Бриллиантовый акцент", "Искусство огранки", "Драгоценное сияние", "Ювелирная механика"],
+    aboutEyebrow: "THE DUBAI INSPIRED AESTHETIC", aboutTitle: "Бриллиантовая роскошь,", aboutTitleEm: "вдохновлённая Дубаем.",
+    aboutLead: "Смелый масштаб, выразительные камни и сияние, которое невозможно не заметить.",
+    aboutText: "Fotimaxon Diamond — пространство ювелирной эстетики, где встречаются золото 750 пробы, бриллианты и выразительные драгоценные и полудрагоценные вставки. Каждое украшение раскрывает характер через форму, свет и детали.",
+    aboutButton: "Познакомиться ближе", promiseEyebrow: "THE FOTIMAXON EXPERIENCE", promiseTitle: "Красота в каждой", promiseTitleEm: "драгоценной детали.",
+    promises: [
+      ["Индивидуальный подход", "Поможем найти украшение, которое гармонично дополнит ваш стиль."],
+      ["Внимание к деталям", "Ценим эстетику исполнения, красоту формы и качество каждой детали."],
+      ["Моменты на память", "Украшения для подарков, важных событий и особенных моментов."]
+    ],
+    homeCtaEyebrow: "ENTER THE WORLD OF DIAMONDS", homeCtaTitle: "Почувствуйте", homeCtaTitleEm: "роскошь Дубая.",
+    homeCtaCopy: "Откройте каталог Fotimaxon Diamond и найдите украшение, которое станет частью вашей истории.",
+    viewCatalog: "Смотреть каталог", footerTag: "Искусство быть неповторимой.", footerNav: "НАВИГАЦИЯ",
+    footerContact: "СВЯЗЬ", footerConsult: "Связаться с нами", footerTop: "Наверх ↑",
+    footerMade: "СОЗДАНО, ЧТОБЫ СИЯТЬ", footerCity: "ТАШКЕНТ, УЗБЕКИСТАН",
+    catalogEyebrow: "FOTIMAXON DIAMOND COLLECTION", catalogTitle: "Каталог украшений",
+    catalogIntro: "Золото 750 пробы, бриллианты и тщательно подобранные драгоценные и полудрагоценные камни.",
+    gold750: "Золото 750 пробы", diamondsEvery: "Бриллианты в каждом изделии", stoneVariety: "Драгоценные и полудрагоценные вставки",
+    searchPlaceholder: "Поиск по названию, бренду или камню", sortLabel: "Сортировка",
+    sortNewest: "Сначала новые", sortName: "По названию", sortBrand: "По бренду",
+    filters: "Фильтры", reset: "Сбросить", brand: "Бренд", type: "Тип изделия", stones: "Вставки",
+    all: "Все", found: "Найдено", products: "изделий", clear: "Очистить фильтры", details: "Подробнее",
+    goldSpec: "750 проба золота", diamondSpec: "бриллианты", price: "Стоимость и наличие — по запросу",
+    demo: "Демонстрационная подборка. Названия и фотографии служат примером оформления каталога. Фактический ассортимент, бренд, характеристики и наличие необходимо подтвердить перед публикацией.",
+    emptyTitle: "Ничего не найдено", emptyCopy: "Измените фильтры или поисковый запрос.", resetFilters: "Сбросить фильтры",
+    contactEyebrow: "WE WOULD LOVE TO HEAR FROM YOU", contactTitle: "Свяжитесь", contactTitleEm: "с нами.",
+    contactIntro: "Мы поможем подобрать украшение, ответим на вопросы о коллекции и организуем персональную консультацию.",
+    socialTitle: "Мы на связи", socialCopy: "Выберите удобный способ связаться с Fotimaxon Diamond.",
+    telegramChannel: "Telegram-канал", telegramChannelCopy: "Коллекции, новые поступления и новости бренда.",
+    telegramDirect: "Личные сообщения", telegramDirectCopy: "Напишите консультанту для подбора украшения и уточнения деталей.",
+    instagram: "Instagram", instagramCopy: "Официальная ссылка на Instagram будет добавлена после подтверждения аккаунта.",
+    location: "Локация", locationValue: "Ташкент, Узбекистан", locationCopy: "Точный адрес бутика и часы работы будут опубликованы после подтверждения.",
+    phone: "Телефон / WhatsApp", email: "Электронная почта", pending: "Контакт будет добавлен после подтверждения",
+    writeTelegram: "Написать в Telegram", openChannel: "Открыть канал", sendMessage: "Отправить сообщение",
+    contactNote: "Чтобы мы могли ответить быстрее, напишите нам в Telegram. Instagram, телефон, WhatsApp, адрес бутика и часы работы будут добавлены после подтверждения официальных данных.",
+    modalRequest: "Запросить информацию", modalDetails: "Характеристики", modalGold: "Золото 750 пробы",
+    close: "Закрыть", noPrice: "Стоимость и наличие уточняйте у консультанта",
+    language: "Язык"
+  },
+  en: {
+    navHome: "Home", navCatalog: "Catalog", navAbout: "About", navContacts: "Contact",
+    appointment: "Book a consultation", topLine: "THE ART OF FINE JEWELLERY", city: "TASHKENT",
+    heroEyebrow: "DUBAI DIAMOND COLLECTION", heroTitle: "Dubai luxury.", heroTitleEm: "A world of brilliance.",
+    heroCopy: "Expressive silhouettes, luminous stones and the precious aesthetic of Eastern luxury — discover Fotimaxon Diamond.",
+    heroButton: "Explore the catalog", heroAbout: "About the house", scroll: "SCROLL",
+    intro: "Dubai Diamond —", introEm: "the art of shining brighter.",
+    collectionEyebrow: "THE DUBAI DIAMOND EDIT", collectionTitle: "Collections of", collectionTitleEm: "brilliant light",
+    collectionCopy: "Choose a category and discover the world of Fotimaxon Diamond.",
+    collectionNotes: ["A touch of diamonds", "The art of cutting", "Precious brilliance", "Jewellery timepieces"],
+    aboutEyebrow: "THE DUBAI INSPIRED AESTHETIC", aboutTitle: "Diamond luxury,", aboutTitleEm: "inspired by Dubai.",
+    aboutLead: "Bold proportions, expressive stones and brilliance that cannot go unnoticed.",
+    aboutText: "Fotimaxon Diamond is a jewellery destination where 750 gold, diamonds and carefully selected precious and semi-precious stones meet. Every piece expresses its character through form, light and detail.",
+    aboutButton: "Discover our story", promiseEyebrow: "THE FOTIMAXON EXPERIENCE", promiseTitle: "Beauty in every", promiseTitleEm: "precious detail.",
+    promises: [
+      ["A personal approach", "We help you find a piece that complements your individual style."],
+      ["Attention to detail", "We value fine craftsmanship, beautiful forms and thoughtful details."],
+      ["Made for memories", "Jewellery for meaningful gifts, celebrations and moments to remember."]
+    ],
+    homeCtaEyebrow: "ENTER THE WORLD OF DIAMONDS", homeCtaTitle: "Experience", homeCtaTitleEm: "Dubai luxury.",
+    homeCtaCopy: "Explore the Fotimaxon Diamond catalog and find a piece that becomes part of your story.",
+    viewCatalog: "View the catalog", footerTag: "The art of being unique.", footerNav: "NAVIGATION",
+    footerContact: "CONTACT", footerConsult: "Get in touch", footerTop: "Back to top ↑",
+    footerMade: "MADE TO SHINE", footerCity: "TASHKENT, UZBEKISTAN",
+    catalogEyebrow: "FOTIMAXON DIAMOND COLLECTION", catalogTitle: "Jewellery catalog",
+    catalogIntro: "750 gold, diamonds and a considered selection of precious and semi-precious stones.",
+    gold750: "750 gold", diamondsEvery: "Diamonds in every piece", stoneVariety: "Precious & semi-precious stones",
+    searchPlaceholder: "Search by name, brand or gemstone", sortLabel: "Sort by",
+    sortNewest: "Latest first", sortName: "Name", sortBrand: "Brand",
+    filters: "Filters", reset: "Reset", brand: "Brand", type: "Jewellery type", stones: "Gemstones",
+    all: "All", found: "Found", products: "pieces", clear: "Clear filters", details: "View details",
+    goldSpec: "750 gold", diamondSpec: "diamonds", price: "Price and availability on request",
+    demo: "Demonstration selection. Product names and photos illustrate the catalog layout. Actual assortment, brand, specifications and availability must be confirmed before publication.",
+    emptyTitle: "No items found", emptyCopy: "Try changing the filters or search query.", resetFilters: "Reset filters",
+    contactEyebrow: "WE WOULD LOVE TO HEAR FROM YOU", contactTitle: "Get in", contactTitleEm: "touch.",
+    contactIntro: "We will help you choose a piece, answer questions about the collection and arrange a personal consultation.",
+    socialTitle: "Connect with us", socialCopy: "Choose the most convenient way to contact Fotimaxon Diamond.",
+    telegramChannel: "Telegram channel", telegramChannelCopy: "Collections, new arrivals and brand updates.",
+    telegramDirect: "Direct messages", telegramDirectCopy: "Message our consultant for assistance and product details.",
+    instagram: "Instagram", instagramCopy: "The official Instagram link will be added once the account is confirmed.",
+    location: "Location", locationValue: "Tashkent, Uzbekistan", locationCopy: "The boutique address and opening hours will be published once confirmed.",
+    phone: "Phone / WhatsApp", email: "Email", pending: "Contact details will be added once confirmed",
+    writeTelegram: "Message on Telegram", openChannel: "Open channel", sendMessage: "Send a message",
+    contactNote: "For the quickest response, message us on Telegram. Instagram, phone, WhatsApp, boutique address and opening hours will be added once the official details are confirmed.",
+    modalRequest: "Request information", modalDetails: "Details", modalGold: "750 gold",
+    close: "Close", noPrice: "Ask our consultant for price and availability",
+    language: "Language"
+  },
+  uz: {
+    navHome: "Bosh sahifa", navCatalog: "Katalog", navAbout: "Kompaniya haqida", navContacts: "Aloqa",
+    appointment: "Maslahat olish", topLine: "ZARGARLIK SAN’ATI — HAR BIR DETALDA", city: "TOSHKENT",
+    heroEyebrow: "DUBAI DIAMOND COLLECTION", heroTitle: "Dubay hashamati.", heroTitleEm: "Brilliantlar jilosi.",
+    heroCopy: "Nafis shakllar, yarqiroq toshlar va Sharq hashamatining betakror estetikasi — Fotimaxon Diamond olamiga xush kelibsiz.",
+    heroButton: "Katalogni ko‘rish", heroAbout: "Zargarlik uyi haqida", scroll: "PASTGA",
+    intro: "Dubai Diamond —", introEm: "yanada yorqin porlash san’ati.",
+    collectionEyebrow: "THE DUBAI DIAMOND EDIT", collectionTitle: "Brilliant", collectionTitleEm: "jilosidagi kolleksiyalar",
+    collectionCopy: "Yo‘nalishni tanlang va Fotimaxon Diamond olamini kashf eting.",
+    collectionNotes: ["Brilliant jilosi", "Qirralar san’ati", "Qimmatbaho yaltirash", "Zargarlik soatlari"],
+    aboutEyebrow: "THE DUBAI INSPIRED AESTHETIC", aboutTitle: "Brilliant hashamati,", aboutTitleEm: "Dubaydan ilhomlangan.",
+    aboutLead: "Dadillik bilan tanlangan shakllar, yorqin toshlar va ko‘zga tashlanadigan jilo.",
+    aboutText: "Fotimaxon Diamond — 750 probali oltin, brilliantlar hamda saralangan qimmatbaho va yarim qimmatbaho toshlar uyg‘unlashgan zargarlik olami. Har bir taqinchoq o‘z xarakterini shakl, nur va detallarda namoyon etadi.",
+    aboutButton: "Biz haqimizda", promiseEyebrow: "THE FOTIMAXON EXPERIENCE", promiseTitle: "Har bir qimmatbaho", promiseTitleEm: "detalda go‘zallik.",
+    promises: [
+      ["Individual yondashuv", "Uslubingizga mos taqinchoqni tanlashda yordam beramiz."],
+      ["Har bir detalga e’tibor", "Nafis mahorat, chiroyli shakl va puxta detallarga qadriyat sifatida qaraymiz."],
+      ["Unutilmas lahzalar", "Sovg‘alar, muhim sanalar va esda qolarli onlar uchun taqinchoqlar."]
+    ],
+    homeCtaEyebrow: "ENTER THE WORLD OF DIAMONDS", homeCtaTitle: "Dubay", homeCtaTitleEm: "hashamatini his eting.",
+    homeCtaCopy: "Fotimaxon Diamond katalogini ko‘ring va hikoyangizning bir qismiga aylanadigan taqinchoqni toping.",
+    viewCatalog: "Katalogni ko‘rish", footerTag: "Betakror bo‘lish san’ati.", footerNav: "BO‘LIMLAR",
+    footerContact: "ALOQA", footerConsult: "Biz bilan bog‘laning", footerTop: "Yuqoriga ↑",
+    footerMade: "YALTIRASH UCHUN YARATILGAN", footerCity: "TOSHKENT, O‘ZBEKISTON",
+    catalogEyebrow: "FOTIMAXON DIAMOND COLLECTION", catalogTitle: "Taqinchoqlar katalogi",
+    catalogIntro: "750 probali oltin, brilliantlar va saralangan qimmatbaho hamda yarim qimmatbaho toshlar.",
+    gold750: "750 probali oltin", diamondsEvery: "Har bir buyumda brilliantlar", stoneVariety: "Qimmatbaho va yarim qimmatbaho toshlar",
+    searchPlaceholder: "Nomi, brendi yoki tosh bo‘yicha qidirish", sortLabel: "Saralash",
+    sortNewest: "Avval yangilari", sortName: "Nomi bo‘yicha", sortBrand: "Brend bo‘yicha",
+    filters: "Filtrlar", reset: "Tozalash", brand: "Brend", type: "Buyum turi", stones: "Toshlar",
+    all: "Barchasi", found: "Topildi", products: "ta buyum", clear: "Filtrlarni tozalash", details: "Batafsil",
+    goldSpec: "750 probali oltin", diamondSpec: "brilliantlar", price: "Narxi va mavjudligi — so‘rov bo‘yicha",
+    demo: "Namoyish uchun tanlangan buyumlar. Nomlar va suratlar katalog ko‘rinishini namoyish etadi. Haqiqiy assortiment, brend, xususiyatlar va mavjudlik e’lon qilishdan oldin tasdiqlanishi kerak.",
+    emptyTitle: "Hech narsa topilmadi", emptyCopy: "Filtrlarni yoki qidiruv so‘zini o‘zgartiring.", resetFilters: "Filtrlarni tozalash",
+    contactEyebrow: "WE WOULD LOVE TO HEAR FROM YOU", contactTitle: "Biz bilan", contactTitleEm: "bog‘laning.",
+    contactIntro: "Taqinchoq tanlashda yordam beramiz, kolleksiya haqidagi savollarga javob beramiz va shaxsiy maslahat tashkil qilamiz.",
+    socialTitle: "Biz bilan aloqada bo‘ling", socialCopy: "Fotimaxon Diamond bilan bog‘lanish uchun qulay usulni tanlang.",
+    telegramChannel: "Telegram kanal", telegramChannelCopy: "Kolleksiyalar, yangi kelgan buyumlar va brend yangiliklari.",
+    telegramDirect: "Shaxsiy xabarlar", telegramDirectCopy: "Taqinchoq tanlash va batafsil ma’lumot uchun konsultantga yozing.",
+    instagram: "Instagram", instagramCopy: "Rasmiy Instagram havolasi akkaunt tasdiqlangach qo‘shiladi.",
+    location: "Manzil", locationValue: "Toshkent, O‘zbekiston", locationCopy: "Butikning aniq manzili va ish vaqti tasdiqlangach e’lon qilinadi.",
+    phone: "Telefon / WhatsApp", email: "Elektron pochta", pending: "Ma’lumot tasdiqlangach qo‘shiladi",
+    writeTelegram: "Telegram orqali yozish", openChannel: "Kanalni ochish", sendMessage: "Xabar yuborish",
+    contactNote: "Tezroq javob olish uchun Telegram orqali yozing. Instagram, telefon, WhatsApp, butik manzili va ish vaqti rasmiy ma’lumotlar tasdiqlangach qo‘shiladi.",
+    modalRequest: "Ma’lumot so‘rash", modalDetails: "Xususiyatlar", modalGold: "750 probali oltin",
+    close: "Yopish", noPrice: "Narx va mavjudlikni konsultantdan aniqlang",
+    language: "Til"
+  }
+};
+
+const categoryKeys = {
+  "Rings": { ru: "Кольца", en: "Rings", uz: "Uzuklar" },
+  "Earrings": { ru: "Серьги", en: "Earrings", uz: "Ziraklar" },
+  "Pendants": { ru: "Подвесы", en: "Pendants", uz: "Kulonlar" },
+  "Charms": { ru: "Шармы", en: "Charms", uz: "Sharm va kulonlar" },
+  "Bracelets": { ru: "Браслеты", en: "Bracelets", uz: "Bilaguzuklar" },
+  "Necklaces & chains": { ru: "Колье и цепи", en: "Necklaces & chains", uz: "Marjon va zanjirlar" },
+  "Brooches": { ru: "Броши", en: "Brooches", uz: "Broshlar" },
+  "Watches": { ru: "Часы", en: "Watches", uz: "Soatlar" },
+  "Other": { ru: "Другое", en: "Other", uz: "Boshqa" }
+};
+
+const gemstoneKeys = {
+  Diamond: { ru: "Бриллиант", en: "Diamond", uz: "Brilliant" },
+  Emerald: { ru: "Изумруд", en: "Emerald", uz: "Zumrad" },
+  Sapphire: { ru: "Сапфир", en: "Sapphire", uz: "Safir" },
+  Ruby: { ru: "Рубин", en: "Ruby", uz: "Yoqut" },
+  Amethyst: { ru: "Аметист", en: "Amethyst", uz: "Ametist" },
+  Topaz: { ru: "Топаз", en: "Topaz", uz: "Topaz" },
+  Peridot: { ru: "Хризолит", en: "Peridot", uz: "Xrizolit" },
+  Citrine: { ru: "Цитрин", en: "Citrine", uz: "Sitrin" },
+  Garnet: { ru: "Гранат", en: "Garnet", uz: "Granat" }
+};
+
+function getPageFromHash() {
+  const hash = window.location.hash || "#/";
+  if (!hash.startsWith("#/")) return "home";
+  const path = hash.slice(2).split("?")[0];
+  return ["catalog", "contacts", "about"].includes(path) ? path : "home";
+}
 
 function BrandMark({ light = false }) {
   return (
-    <a className={`brand-mark ${light ? "brand-mark-light" : ""}`} href="#top" aria-label="Fotimaxon Diamond — на главную">
+    <a className={"brand-mark " + (light ? "brand-mark-light" : "")} href="#/" aria-label="Fotimaxon Diamond — home">
       <span className="brand-symbol"><Diamond size={25} strokeWidth={1.15} /></span>
       <span className="brand-wording">
         <span className="brand-name">FOTIMAXON</span>
@@ -65,7 +285,16 @@ function SectionEyebrow({ children }) {
 }
 
 function App() {
-  const [activeCategory, setActiveCategory] = useState("Все");
+  const [language, setLanguage] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem("fotimaxon-language");
+      return ["ru", "en", "uz"].includes(saved) ? saved : "ru";
+    } catch {
+      return "ru";
+    }
+  });
+  const [page, setPage] = useState(getPageFromHash);
+  const [activeCategory, setActiveCategory] = useState("All");
   const [selectedBrands, setSelectedBrands] = useState([]);
   const [selectedStones, setSelectedStones] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -74,16 +303,34 @@ function App() {
   const [favorites, setFavorites] = useState([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const t = i18n[language];
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setPage(getPageFromHash());
+      setMenuOpen(false);
+      setSelectedProduct(null);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    window.addEventListener("hashchange", onHashChange);
+    if (!window.location.hash) window.location.hash = "/";
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  useEffect(() => {
+    try { window.localStorage.setItem("fotimaxon-language", language); } catch {}
+    document.documentElement.lang = language === "uz" ? "uz" : language;
+  }, [language]);
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
       document.documentElement.style.setProperty("--scroll-progress", String(Math.min(window.scrollY / 1000, 1)));
-      document.documentElement.style.setProperty("--hero-shift", `${Math.min(window.scrollY, 1000) * 0.034}px`);
+      document.documentElement.style.setProperty("--hero-shift", String(Math.min(window.scrollY, 1000) * 0.034) + "px");
     };
     const onPointerMove = (event) => {
-      document.documentElement.style.setProperty("--pointer-x", `${event.clientX}px`);
-      document.documentElement.style.setProperty("--pointer-y", `${event.clientY}px`);
+      document.documentElement.style.setProperty("--pointer-x", event.clientX + "px");
+      document.documentElement.style.setProperty("--pointer-y", event.clientY + "px");
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -95,349 +342,351 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const targets = document.querySelectorAll(
-      ".intro-strip, .section-heading, .collection-card, .product-card, .story-visual, .story-copy, .promise-item, .contact-inner"
-    );
-    targets.forEach((node) => node.classList.add("reveal-on-scroll"));
-    if (!("IntersectionObserver" in window)) {
-      targets.forEach((node) => node.classList.add("is-visible"));
-      return;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
-    targets.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, [activeCategory]);
-
-  useEffect(() => {
     document.body.style.overflow = selectedProduct || menuOpen ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [selectedProduct, menuOpen]);
 
   const filteredProducts = useMemo(() => {
-    const query = searchQuery.trim().toLocaleLowerCase("ru");
+    const query = searchQuery.trim().toLocaleLowerCase(language === "uz" ? "uz" : language);
     const result = products.filter((item) => {
-      const categoryMatch = activeCategory === "Все" || item.category === activeCategory;
+      const categoryMatch = activeCategory === "All" || item.type === activeCategory;
       const brandMatch = selectedBrands.length === 0 || selectedBrands.includes(item.brand);
       const stoneMatch = selectedStones.length === 0 || selectedStones.some((stone) => item.stones.includes(stone));
-      const textMatch = !query || [item.name, item.brand, item.category, item.description, ...item.stones]
-        .join(" ").toLocaleLowerCase("ru").includes(query);
+      const textMatch = !query || [item.name, item.brand, item.type, ...item.stones].join(" ").toLocaleLowerCase().includes(query);
       return categoryMatch && brandMatch && stoneMatch && textMatch;
     });
-    if (sortBy === "name") result.sort((a, b) => a.name.localeCompare(b.name, "ru"));
-    else if (sortBy === "brand") result.sort((a, b) => a.brand.localeCompare(b.brand, "ru"));
-    else result.sort((a, b) => b.created - a.created);
+    if (sortBy === "name") result.sort((a, b) => a.name.localeCompare(b.name));
+    else if (sortBy === "brand") result.sort((a, b) => a.brand.localeCompare(b.brand));
     return result;
-  }, [activeCategory, selectedBrands, selectedStones, searchQuery, sortBy]);
+  }, [activeCategory, selectedBrands, selectedStones, searchQuery, sortBy, language]);
 
   const toggleFilter = (value, setter) => {
-    setter((current) => current.includes(value)
-      ? current.filter((item) => item !== value)
-      : [...current, value]);
+    setter((current) => current.includes(value) ? current.filter((item) => item !== value) : [...current, value]);
   };
 
   const clearCatalogFilters = () => {
-    setActiveCategory("Все");
+    setActiveCategory("All");
     setSelectedBrands([]);
     setSelectedStones([]);
     setSearchQuery("");
     setSortBy("newest");
   };
 
-  const countByBrand = (brand) => products.filter((item) => item.brand === brand).length;
-  const countByType = (type) => products.filter((item) => item.category === type).length;
-  const countByStone = (stone) => products.filter((item) => item.stones.includes(stone)).length;
-
-  const toggleFavorite = (id) => {
-    setFavorites((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+  const goTo = (route) => {
+    const hash = route === "home" ? "#/" : "#/" + route;
+    if (window.location.hash === hash) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      window.location.hash = hash;
+    }
+    setMenuOpen(false);
   };
 
-  const closeMenu = () => setMenuOpen(false);
+  const goToHomeSection = (id) => {
+    if (page !== "home") {
+      window.location.hash = "#/";
+      window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 100);
+    } else {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    }
+    setMenuOpen(false);
+  };
+
+  const countByBrand = (brand) => products.filter((item) => item.brand === brand).length;
+  const countByType = (type) => products.filter((item) => item.type === type).length;
+  const countByStone = (stone) => products.filter((item) => item.stones.includes(stone)).length;
+  const typeLabel = (type) => categoryKeys[type]?.[language] || type;
+  const stoneLabel = (stone) => gemstoneKeys[stone]?.[language] || stone;
+
+  const renderProductCard = (item) => (
+    <article className="product-card catalog-product-card" key={item.id}>
+      <button className="product-image-button" onClick={() => setSelectedProduct(item)} aria-label={t.details + ": " + item.name}>
+        <img src={item.image} alt={item.name} loading="lazy" />
+        <span className="product-label">{item.brand}</span>
+        <span className="product-view">{t.details} <ArrowUpRight size={14} /></span>
+      </button>
+      <button className={"favorite-button " + (favorites.includes(item.id) ? "is-favorite" : "")} onClick={() => toggleFilter(item.id, setFavorites)} aria-label={favorites.includes(item.id) ? "Remove from favorites" : "Add to favorites"}>
+        <Heart size={17} fill={favorites.includes(item.id) ? "currentColor" : "none"} />
+      </button>
+      <div className="catalog-product-meta"><span>{item.brand}</span><small>{typeLabel(item.type)}</small></div>
+      <div className="product-info">
+        <div><h3>{item.name}</h3></div>
+        <button className="product-more" onClick={() => setSelectedProduct(item)} aria-label={t.details + ": " + item.name}><ArrowUpRight size={19} /></button>
+      </div>
+      <div className="catalog-stones">{item.stones.map(stoneLabel).join(" · ")}</div>
+      <div className="catalog-product-spec">{t.goldSpec} <span>·</span> {t.diamondSpec}</div>
+    </article>
+  );
+
+  const renderFooter = () => (
+    <footer className="site-footer">
+      <div className="footer-top">
+        <div className="footer-brand"><BrandMark light /><p>{t.footerTag}</p></div>
+        <div className="footer-nav"><span>{t.footerNav}</span>
+          <a href="#/" onClick={(e) => { e.preventDefault(); goTo("home"); }}>{t.navHome}</a>
+          <a href="#/catalog" onClick={(e) => { e.preventDefault(); goTo("catalog"); }}>{t.navCatalog}</a>
+          <a href="#/about" onClick={(e) => { e.preventDefault(); goTo("about"); }}>{t.navAbout}</a>
+        </div>
+        <div className="footer-nav"><span>{t.footerContact}</span>
+          <a href="#/contacts" onClick={(e) => { e.preventDefault(); goTo("contacts"); }}>{t.navContacts}</a>
+          <a href="https://t.me/fotimaxon_gold" target="_blank" rel="noreferrer">{t.footerConsult}</a>
+          <a href="#/" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>{t.footerTop}</a>
+        </div>
+        <div className="footer-note"><span>FOTIMAXON DIAMOND</span><p>{t.footerMade}</p></div>
+      </div>
+      <div className="footer-bottom"><span>© {new Date().getFullYear()} FOTIMAXON DIAMOND</span><span>{t.footerMade} <Diamond size={12} /></span><span>{t.footerCity}</span></div>
+    </footer>
+  );
 
   return (
     <div className="site-shell" id="top">
       <div className="topline">
-        <span>ЮВЕЛИРНОЕ ИСКУССТВО В ДЕТАЛЯХ</span>
-        <span className="topline-center"><Sparkles size={11} /> TASHKENT</span>
-        <span>СИЯЙТЕ ПО-СВОЕМУ</span>
+        <span>{t.topLine}</span>
+        <span className="topline-center"><Sparkles size={11} /> {t.city}</span>
+        <span>FOTIMAXON DIAMOND</span>
       </div>
 
-      <header className={`site-header ${scrolled ? "header-scrolled" : ""}`}>
-        <button className="mobile-menu-button icon-button" onClick={() => setMenuOpen(true)} aria-label="Открыть меню"><Menu size={22} /></button>
-        <nav className="desktop-nav" aria-label="Основная навигация">
-          <a href="#collections">Коллекции</a>
-          <a href="#selection">Украшения</a>
+      <header className={"site-header " + (scrolled ? "header-scrolled" : "")}>
+        <button className="mobile-menu-button icon-button" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Menu size={22} /></button>
+        <nav className="desktop-nav" aria-label="Main navigation">
+          <a className={page === "home" ? "nav-active" : ""} href="#/" onClick={(e) => { e.preventDefault(); goTo("home"); }}>{t.navHome}</a>
+          <a className={page === "catalog" ? "nav-active" : ""} href="#/catalog" onClick={(e) => { e.preventDefault(); goTo("catalog"); }}>{t.navCatalog}</a>
         </nav>
         <BrandMark />
-        <nav className="desktop-nav desktop-nav-right" aria-label="Дополнительная навигация">
-          <a href="#about">О ювелирном доме</a>
-          <a href="#contact">Контакты <ArrowUpRight size={12} /></a>
+        <nav className="desktop-nav desktop-nav-right" aria-label="Additional navigation">
+          <a className={page === "about" ? "nav-active" : ""} href="#/about" onClick={(e) => { e.preventDefault(); goTo("about"); }}>{t.navAbout}</a>
+          <a className={page === "contacts" ? "nav-active" : ""} href="#/contacts" onClick={(e) => { e.preventDefault(); goTo("contacts"); }}>{t.navContacts} <ArrowUpRight size={12} /></a>
         </nav>
-        <a className="header-appointment" href="#contact">Консультация <ArrowUpRight size={14} /></a>
+        <div className="header-tools">
+          <div className="language-switcher" aria-label={t.language}>
+            {["ru", "en", "uz"].map((lang) => (
+              <button key={lang} className={language === lang ? "language-active" : ""} onClick={() => setLanguage(lang)} aria-pressed={language === lang}>{lang.toUpperCase()}</button>
+            ))}
+          </div>
+          <a className="header-appointment" href="#/contacts" onClick={(e) => { e.preventDefault(); goTo("contacts"); }}>{t.appointment} <ArrowUpRight size={14} /></a>
+        </div>
       </header>
 
-      <main>
-        <div className="ambient-cursor-glow" aria-hidden="true" />
-        <section className="hero">
-          <div className="hero-image" />
-          <div className="hero-shade" />
-          <div className="hero-sparkles" aria-hidden="true">
-            {Array.from({ length: 26 }, (_, index) => (
-              <span key={index} style={{
-                left: `${(index * 37 + 9) % 100}%`,
-                top: `${(index * 61 + 7) % 100}%`,
-                animationDelay: `${(index % 8) * -0.55}s`,
-                animationDuration: `${3.2 + (index % 5) * 0.7}s`
-              }} />
-            ))}
-          </div>
-          <div className="hero-orbit hero-orbit-one" aria-hidden="true" />
-          <div className="hero-orbit hero-orbit-two" aria-hidden="true" />
-          <div className="hero-content page-gutter">
-            <SectionEyebrow>DUBAI DIAMOND COLLECTION</SectionEyebrow>
-            <h1>Роскошь Дубая.<br /><em>Бриллиантовый свет.</em></h1>
-            <p className="hero-copy">Выразительные силуэты, сияние камней и драгоценная эстетика восточной роскоши — в коллекции Fotimaxon Diamond.</p>
-            <div className="hero-actions">
-              <a href="#selection" className="button button-gold">Открыть коллекцию <ArrowUpRight size={16} /></a>
-              <a href="#about" className="text-link-light">О ювелирном доме <ArrowRight size={15} /></a>
+      {page === "home" && (
+        <main>
+          <section className="hero">
+            <div className="hero-image" />
+            <div className="hero-shade" />
+            <div className="hero-sparkles" aria-hidden="true">
+              {Array.from({ length: 26 }, (_, index) => <span key={index} style={{ left: ((index * 37 + 9) % 100) + "%", top: ((index * 61 + 7) % 100) + "%", animationDelay: ((index % 8) * -0.55) + "s", animationDuration: (3.2 + (index % 5) * 0.7) + "s" }} />)}
             </div>
-          </div>
-          <div className="hero-side-note"><span>01 / 04</span><i />DESIGNED TO BE REMEMBERED</div>
-          <a className="hero-scroll" href="#collections"><span>ПРОКРУТИТЬ</span><ArrowDown size={14} /></a>
-          <div className="hero-seal"><span>F</span><small>FD</small></div>
-        </section>
-
-        <section className="intro-strip">
-          <p>Dubai Diamond — <em>искусство сиять ярче.</em></p>
-          <div className="intro-ornament"><span /><Diamond size={16} /><span /></div>
-          <p className="intro-caption">FOTIMAXON DIAMOND · TASHKENT</p>
-        </section>
-
-        <section className="collections-section section-pad" id="collections">
-          <div className="section-heading">
-            <div>
-              <SectionEyebrow>THE DUBAI DIAMOND EDIT</SectionEyebrow>
-              <h2>Коллекции <em>бриллиантового света</em></h2>
+            <div className="hero-orbit hero-orbit-one" aria-hidden="true" />
+            <div className="hero-orbit hero-orbit-two" aria-hidden="true" />
+            <div className="hero-content page-gutter">
+              <SectionEyebrow>{t.heroEyebrow}</SectionEyebrow>
+              <h1>{t.heroTitle}<br /><em>{t.heroTitleEm}</em></h1>
+              <p className="hero-copy">{t.heroCopy}</p>
+              <div className="hero-actions">
+                <a href="#/catalog" onClick={(e) => { e.preventDefault(); goTo("catalog"); }} className="button button-gold">{t.heroButton} <ArrowUpRight size={16} /></a>
+                <a href="#/about" onClick={(e) => { e.preventDefault(); goTo("about"); }} className="text-link-light">{t.heroAbout} <ArrowRight size={15} /></a>
+              </div>
             </div>
-            <p>Кольца, колье, серьги и браслеты<br />в эстетике роскошных ювелирных домов Дубая.</p>
-          </div>
-          <div className="collection-grid">
-            {categories.map((item) => (
-              <a className="collection-card" href="#selection" key={item.name} onClick={() => setActiveCategory(item.name)}>
-                <div className="collection-image-wrap">
-                  <img src={item.image} alt={item.name} loading="lazy" />
-                  <span className="collection-number">{item.count}</span>
-                  <span className="collection-arrow"><ArrowUpRight size={19} /></span>
+            <div className="hero-side-note"><span>01 / 04</span><i />DUBAI DIAMOND</div>
+            <a className="hero-scroll" href="#collections" onClick={(e) => { e.preventDefault(); goToHomeSection("collections"); }}><span>{t.scroll}</span><ArrowDown size={14} /></a>
+            <div className="hero-seal"><span>F</span><small>FD</small></div>
+          </section>
+
+          <section className="intro-strip">
+            <p>{t.intro} <em>{t.introEm}</em></p>
+            <div className="intro-ornament"><span /><Diamond size={16} /><span /></div>
+            <p className="intro-caption">FOTIMAXON DIAMOND · {t.city}</p>
+          </section>
+
+          <section className="collections-section section-pad" id="collections">
+            <div className="section-heading">
+              <div><SectionEyebrow>{t.collectionEyebrow}</SectionEyebrow><h2>{t.collectionTitle} <em>{t.collectionTitleEm}</em></h2></div>
+              <p>{t.collectionCopy}</p>
+            </div>
+            <div className="collection-grid">
+              {[
+                { name: typeLabel("Rings"), image: photos.ring, count: "01", note: t.collectionNotes[0], type: "Rings" },
+                { name: typeLabel("Earrings"), image: photos.earrings, count: "02", note: t.collectionNotes[1], type: "Earrings" },
+                { name: typeLabel("Necklaces & chains"), image: photos.necklace, count: "03", note: t.collectionNotes[2], type: "Necklaces & chains" },
+                { name: typeLabel("Watches"), image: photos.watch, count: "04", note: t.collectionNotes[3], type: "Watches" }
+              ].map((item) => (
+                <a className="collection-card" href="#/catalog" key={item.type} onClick={(e) => { e.preventDefault(); setActiveCategory(item.type); goTo("catalog"); }}>
+                  <div className="collection-image-wrap"><img src={item.image} alt={item.name} loading="lazy" /><span className="collection-number">{item.count}</span><span className="collection-arrow"><ArrowUpRight size={19} /></span></div>
+                  <div className="collection-meta"><div><h3>{item.name}</h3><span>{item.note}</span></div><span className="collection-count">01 — 04</span></div>
+                </a>
+              ))}
+            </div>
+          </section>
+
+          <section className="story-section" id="about">
+            <div className="story-visual"><img src={photos.story} alt="Diamond jewellery" loading="lazy" /><div className="story-image-caption"><span>THE BEAUTY IS IN THE DETAILS</span><Diamond size={15} /></div></div>
+            <div className="story-copy">
+              <SectionEyebrow>{t.aboutEyebrow}</SectionEyebrow>
+              <h2>{t.aboutTitle}<br /><em>{t.aboutTitleEm}</em></h2>
+              <p className="story-lead">{t.aboutLead}</p>
+              <p className="story-description">{t.aboutText}</p>
+              <a href="#/about" onClick={(e) => { e.preventDefault(); goTo("about"); }} className="button button-outline">{t.aboutButton} <ArrowUpRight size={16} /></a>
+              <div className="story-signature">F<span>.</span>D</div>
+            </div>
+          </section>
+
+          <section className="promise-section section-pad">
+            <div className="promise-heading"><SectionEyebrow>{t.promiseEyebrow}</SectionEyebrow><h2>{t.promiseTitle} <em>{t.promiseTitleEm}</em></h2></div>
+            <div className="promise-grid">
+              {t.promises.map((item, index) => (
+                <div className="promise-item" key={item[0]}><span className="promise-index">0{index + 1}</span><div className="promise-icon">{index === 0 ? <Diamond size={22} strokeWidth={1.2} /> : index === 1 ? <Sparkles size={22} strokeWidth={1.2} /> : <Heart size={22} strokeWidth={1.2} />}</div><h3>{item[0]}</h3><p>{item[1]}</p></div>
+              ))}
+            </div>
+          </section>
+
+          <section className="contact-section" id="contact">
+            <div className="contact-glow" />
+            <div className="contact-inner">
+              <SectionEyebrow>{t.homeCtaEyebrow}</SectionEyebrow>
+              <h2>{t.homeCtaTitle}<br /><em>{t.homeCtaTitleEm}</em></h2>
+              <p>{t.homeCtaCopy}</p>
+              <a className="button button-gold" href="#/catalog" onClick={(e) => { e.preventDefault(); goTo("catalog"); }}>{t.viewCatalog} <ArrowUpRight size={16} /></a>
+              <span className="contact-footnote">FOTIMAXON DIAMOND · {t.city}</span>
+            </div>
+            <div className="contact-decoration"><Diamond size={170} strokeWidth={0.45} /></div>
+          </section>
+        </main>
+      )}
+
+      {page === "catalog" && (
+        <main className="standalone-page catalog-page">
+          <section className="page-heading page-gutter">
+            <SectionEyebrow>{t.catalogEyebrow}</SectionEyebrow>
+            <h1>{t.catalogTitle}</h1>
+            <p>{t.catalogIntro}</p>
+          </section>
+          <section className="section-pad catalog-content">
+            <div className="catalog-assurance">
+              <div><Gem size={18} /><span>{t.gold750}</span></div><i />
+              <div><Diamond size={18} /><span>{t.diamondsEvery}</span></div><i />
+              <div><Sparkles size={18} /><span>{t.stoneVariety}</span></div>
+            </div>
+            <div className="catalog-toolbar">
+              <div className="catalog-search"><Search size={17} /><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder={t.searchPlaceholder} aria-label={t.searchPlaceholder} />{searchQuery && <button onClick={() => setSearchQuery("")} aria-label="Clear search"><X size={15} /></button>}</div>
+              <div className="catalog-sort"><span>{t.sortLabel}</span><select value={sortBy} onChange={(event) => setSortBy(event.target.value)} aria-label={t.sortLabel}><option value="newest">{t.sortNewest}</option><option value="name">{t.sortName}</option><option value="brand">{t.sortBrand}</option></select></div>
+            </div>
+            <div className="catalog-layout">
+              <aside className="catalog-sidebar" aria-label={t.filters}>
+                <div className="sidebar-heading"><SlidersHorizontal size={16} /><span>{t.filters}</span><button onClick={clearCatalogFilters}>{t.reset}</button></div>
+                <details className="filter-group" open>
+                  <summary>{t.brand}<ChevronDown size={15} /></summary>
+                  <div className="filter-options">
+                    {brands.map((brand) => <label key={brand} className="filter-option"><input type="checkbox" checked={selectedBrands.includes(brand)} onChange={() => toggleFilter(brand, setSelectedBrands)} /><span>{brand}</span><small>{countByBrand(brand)}</small></label>)}
+                  </div>
+                </details>
+                <details className="filter-group" open>
+                  <summary>{t.type}<ChevronDown size={15} /></summary>
+                  <div className="filter-options">
+                    {productTypes.map((type) => <label key={type} className="filter-option"><input type="checkbox" checked={activeCategory === type} onChange={() => setActiveCategory(activeCategory === type ? "All" : type)} /><span>{typeLabel(type)}</span><small>{countByType(type)}</small></label>)}
+                  </div>
+                </details>
+                <details className="filter-group" open>
+                  <summary>{t.stones}<ChevronDown size={15} /></summary>
+                  <div className="filter-options">
+                    {gemstones.map((stone) => <label key={stone} className="filter-option"><input type="checkbox" checked={selectedStones.includes(stone)} onChange={() => toggleFilter(stone, setSelectedStones)} /><span>{stoneLabel(stone)}</span><small>{countByStone(stone)}</small></label>)}
+                  </div>
+                </details>
+                <div className="sidebar-note"><Diamond size={17} /><p>{t.catalogIntro}</p></div>
+              </aside>
+              <div className="catalog-results">
+                <div className="catalog-categories" role="group" aria-label={t.type}>
+                  {["All", ...productTypes].map((type) => <button key={type} className={activeCategory === type ? "category-chip active" : "category-chip"} onClick={() => setActiveCategory(type)}>{type === "All" ? t.all : typeLabel(type)}</button>)}
                 </div>
-                <div className="collection-meta">
-                  <div><h3>{item.name}</h3><span>{item.note}</span></div>
-                  <span className="collection-count">01 — 04</span>
+                <div className="catalog-result-count"><span>{t.found} <strong>{filteredProducts.length}</strong> {t.products}</span>
+                  {(selectedBrands.length > 0 || selectedStones.length > 0 || activeCategory !== "All" || searchQuery) && <button onClick={clearCatalogFilters}>{t.clear} <X size={13} /></button>}
                 </div>
+                {filteredProducts.length > 0 ? <div className="product-grid catalog-product-grid">{filteredProducts.map(renderProductCard)}</div> : <div className="catalog-empty"><Gem size={28} /><h3>{t.emptyTitle}</h3><p>{t.emptyCopy}</p><button className="button button-outline" onClick={clearCatalogFilters}>{t.resetFilters}</button></div>}
+                <div className="catalog-demo-note">{t.demo}</div>
+              </div>
+            </div>
+          </section>
+        </main>
+      )}
+
+      {page === "about" && (
+        <main className="standalone-page about-page">
+          <section className="story-section" id="about">
+            <div className="story-visual"><img src={photos.story} alt="Diamond jewellery" loading="lazy" /><div className="story-image-caption"><span>THE BEAUTY IS IN THE DETAILS</span><Diamond size={15} /></div></div>
+            <div className="story-copy">
+              <SectionEyebrow>{t.aboutEyebrow}</SectionEyebrow>
+              <h1>{t.aboutTitle}<br /><em>{t.aboutTitleEm}</em></h1>
+              <p className="story-lead">{t.aboutLead}</p>
+              <p className="story-description">{t.aboutText}</p>
+              <a href="#/catalog" onClick={(e) => { e.preventDefault(); goTo("catalog"); }} className="button button-outline">{t.viewCatalog} <ArrowUpRight size={16} /></a>
+              <div className="story-signature">F<span>.</span>D</div>
+            </div>
+          </section>
+        </main>
+      )}
+
+      {page === "contacts" && (
+        <main className="standalone-page contacts-page">
+          <section className="page-heading page-gutter contacts-heading">
+            <SectionEyebrow>{t.contactEyebrow}</SectionEyebrow>
+            <h1>{t.contactTitle} <em>{t.contactTitleEm}</em></h1>
+            <p>{t.contactIntro}</p>
+          </section>
+          <section className="contacts-content section-pad">
+            <div className="contacts-intro"><div><SectionEyebrow>FOTIMAXON DIAMOND · TASHKENT</SectionEyebrow><h2>{t.socialTitle}</h2><p>{t.socialCopy}</p></div><Diamond size={58} strokeWidth={0.7} /></div>
+            <div className="contact-cards">
+              <a className="contact-card contact-card-featured" href="https://t.me/fotimaxondiamond" target="_blank" rel="noreferrer">
+                <span className="contact-card-icon"><Send size={24} /></span><span className="contact-card-label">{t.telegramChannel}</span><strong>@fotimaxondiamond</strong><p>{t.telegramChannelCopy}</p><span className="contact-card-action">{t.openChannel} <ArrowUpRight size={16} /></span>
               </a>
-            ))}
-          </div>
-        </section>
-
-        <section className="selection-section section-pad" id="selection">
-          <div className="section-heading selection-heading">
-            <div>
-              <SectionEyebrow>FOTIMAXON DIAMOND CATALOG</SectionEyebrow>
-              <h2>Каталог <em>украшений</em></h2>
-            </div>
-            <p>Выбирайте по типу изделия, бренду<br />и драгоценным или полудрагоценным вставкам.</p>
-          </div>
-          <div className="catalog-assurance">
-            <div><Gem size={18} /><span>Золото 750 пробы</span></div>
-            <i />
-            <div><Diamond size={18} /><span>Бриллианты в каждом изделии</span></div>
-            <i />
-            <div><Sparkles size={18} /><span>Драгоценные и полудрагоценные вставки</span></div>
-          </div>
-
-          <div className="catalog-toolbar">
-            <div className="catalog-search">
-              <Search size={17} />
-              <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Поиск по названию, бренду или камню" aria-label="Поиск по каталогу" />
-              {searchQuery && <button onClick={() => setSearchQuery("")} aria-label="Очистить поиск"><X size={15} /></button>}
-            </div>
-            <div className="catalog-sort">
-              <span>Сортировка</span>
-              <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} aria-label="Сортировка каталога">
-                <option value="newest">Сначала новые</option>
-                <option value="name">По названию</option>
-                <option value="brand">По бренду</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="catalog-layout">
-            <aside className="catalog-sidebar" aria-label="Фильтры каталога">
-              <div className="sidebar-heading"><SlidersHorizontal size={16} /><span>Фильтры</span><button onClick={clearCatalogFilters}>Сбросить</button></div>
-              <details className="filter-group" open>
-                <summary>Бренд <ChevronDown size={15} /></summary>
-                <div className="filter-options">
-                  {brands.map((brand) => (
-                    <label key={brand} className="filter-option">
-                      <input type="checkbox" checked={selectedBrands.includes(brand)} onChange={() => toggleFilter(brand, setSelectedBrands)} />
-                      <span>{brand}</span><small>{countByBrand(brand)}</small>
-                    </label>
-                  ))}
-                </div>
-              </details>
-              <details className="filter-group" open>
-                <summary>Тип изделия <ChevronDown size={15} /></summary>
-                <div className="filter-options">
-                  {productTypes.map((type) => (
-                    <label key={type} className="filter-option">
-                      <input type="checkbox" checked={activeCategory === type} onChange={() => setActiveCategory(activeCategory === type ? "Все" : type)} />
-                      <span>{type}</span><small>{countByType(type)}</small>
-                    </label>
-                  ))}
-                </div>
-              </details>
-              <details className="filter-group" open>
-                <summary>Вставки <ChevronDown size={15} /></summary>
-                <div className="filter-options">
-                  {gemstones.map((stone) => (
-                    <label key={stone} className="filter-option">
-                      <input type="checkbox" checked={selectedStones.includes(stone)} onChange={() => toggleFilter(stone, setSelectedStones)} />
-                      <span>{stone}</span><small>{countByStone(stone)}</small>
-                    </label>
-                  ))}
-                </div>
-              </details>
-              <div className="sidebar-note"><Diamond size={17} /><p>Все изделия — из золота 750 пробы с бриллиантами. Дополнительные вставки указаны в карточках.</p></div>
-            </aside>
-
-            <div className="catalog-results">
-              <div className="catalog-categories" role="group" aria-label="Категории изделий">
-                {["Все", ...productTypes].map((category) => (
-                  <button key={category} className={activeCategory === category ? "category-chip active" : "category-chip"} onClick={() => setActiveCategory(category)}>{category}</button>
-                ))}
+              <a className="contact-card" href="https://t.me/fotimaxon_gold" target="_blank" rel="noreferrer">
+                <span className="contact-card-icon"><MessageCircle size={24} /></span><span className="contact-card-label">{t.telegramDirect}</span><strong>@fotimaxon_gold</strong><p>{t.telegramDirectCopy}</p><span className="contact-card-action">{t.writeTelegram} <ArrowUpRight size={16} /></span>
+              </a>
+              <div className="contact-card contact-card-muted">
+                <span className="contact-card-icon"><Instagram size={24} /></span><span className="contact-card-label">{t.instagram}</span><strong>Instagram</strong><p>{t.instagramCopy}</p><span className="contact-card-pending">{t.pending}</span>
               </div>
-              <div className="catalog-result-count">
-                <span>Найдено <strong>{filteredProducts.length}</strong> изделий</span>
-                {(selectedBrands.length > 0 || selectedStones.length > 0 || activeCategory !== "Все" || searchQuery) &&
-                  <button onClick={clearCatalogFilters}>Очистить фильтры <X size={13} /></button>}
+              <div className="contact-card contact-card-muted">
+                <span className="contact-card-icon"><MapPin size={24} /></span><span className="contact-card-label">{t.location}</span><strong>{t.locationValue}</strong><p>{t.locationCopy}</p>
               </div>
-              {filteredProducts.length > 0 ? (
-                <div className="product-grid catalog-product-grid">
-                  {filteredProducts.map((item, index) => (
-                    <article className="product-card catalog-product-card" key={item.id} style={{ "--delay": `${index * 45}ms` }}>
-                      <button className="product-image-button" onClick={() => setSelectedProduct(item)} aria-label={`Подробнее: ${item.name}`}>
-                        <img src={item.image} alt={item.name} loading="lazy" />
-                        <span className="product-label">{item.label}</span>
-                        <span className="product-view">Подробнее <ArrowUpRight size={14} /></span>
-                      </button>
-                      <button className={`favorite-button ${favorites.includes(item.id) ? "is-favorite" : ""}`} onClick={() => toggleFavorite(item.id)} aria-label={favorites.includes(item.id) ? "Убрать из избранного" : "В избранное"}>
-                        <Heart size={17} fill={favorites.includes(item.id) ? "currentColor" : "none"} />
-                      </button>
-                      <div className="catalog-product-meta"><span>{item.brand}</span><small>{item.category}</small></div>
-                      <div className="product-info">
-                        <div><h3>{item.name}</h3></div>
-                        <button className="product-more" onClick={() => setSelectedProduct(item)} aria-label={`Подробнее о ${item.name}`}><ArrowUpRight size={19} /></button>
-                      </div>
-                      <div className="catalog-stones">{item.stones.join(" · ")}</div>
-                      <div className="catalog-product-spec">750 проба золота <span>·</span> бриллианты</div>
-                    </article>
-                  ))}
-                </div>
-              ) : (
-                <div className="catalog-empty"><Gem size={28} /><h3>Ничего не найдено</h3><p>Измените фильтры или поисковый запрос.</p><button className="button button-outline" onClick={clearCatalogFilters}>Сбросить фильтры</button></div>
-              )}
-              <div className="catalog-demo-note">Демонстрационная подборка. Фотографии и названия позиций будут заменены на фактический ассортимент Fotimaxon Diamond.</div>
             </div>
-          </div>
-          <div className="selection-footer">
-            <span>ПОДБОРКА FOTIMAXON DIAMOND</span>
-            <a href="#contact">Получить персональную консультацию <ArrowRight size={15} /></a>
-          </div>
-        </section>
+            <div className="contact-details-strip">
+              <div><Phone size={18} /><span><strong>{t.phone}</strong><small>{t.pending}</small></span></div>
+              <div><Mail size={18} /><span><strong>{t.email}</strong><small>{t.pending}</small></span></div>
+              <div><Clock3 size={18} /><span><strong>{t.location}</strong><small>{t.locationCopy}</small></span></div>
+            </div>
+            <div className="contact-note"><Sparkles size={18} /><p>{t.contactNote}</p></div>
+          </section>
+        </main>
+      )}
 
-        <section className="story-section" id="about">
-          <div className="story-visual">
-            <img src={photos.story} alt="Детали ювелирного украшения" loading="lazy" />
-            <div className="story-image-caption"><span>THE BEAUTY IS IN THE DETAILS</span><Diamond size={15} /></div>
-          </div>
-          <div className="story-copy">
-            <SectionEyebrow>THE DUBAI INSPIRED AESTHETIC</SectionEyebrow>
-            <h2>Бриллиантовая роскошь,<br /><em>вдохновлённая Дубаем.</em></h2>
-            <p className="story-lead">Смелый масштаб, выразительные камни и сияние, которое невозможно не заметить.</p>
-            <p className="story-description">Fotimaxon Diamond представляет ювелирную эстетику, вдохновлённую роскошью Дубая: эффектные кольца, сияющие колье, каскадные серьги и теннисные браслеты. Визуальные образы на этой версии сайта — концепт-подача коллекции; фактические характеристики и наличие подтверждаются отдельно.</p>
-            <a href="#contact" className="button button-outline">Познакомиться ближе <ArrowUpRight size={16} /></a>
-            <div className="story-signature">F<span>.</span>D</div>
-          </div>
-        </section>
-
-        <section className="promise-section section-pad">
-          <div className="promise-heading">
-            <SectionEyebrow>THE DUBAI DIAMOND EXPERIENCE</SectionEyebrow>
-            <h2>Сияние в каждой <em>драгоценной детали.</em></h2>
-          </div>
-          <div className="promise-grid">
-            <div className="promise-item"><span className="promise-index">01</span><div className="promise-icon"><Diamond size={22} strokeWidth={1.2} /></div><h3>Индивидуальный подход</h3><p>Поможем найти украшение, которое гармонично дополнит ваш стиль и станет личной историей.</p></div>
-            <div className="promise-item"><span className="promise-index">02</span><div className="promise-icon"><Sparkles size={22} strokeWidth={1.2} /></div><h3>Внимание к деталям</h3><p>Мы ценим эстетику исполнения, красоту формы и то особое впечатление, которое создают детали.</p></div>
-            <div className="promise-item"><span className="promise-index">03</span><div className="promise-icon"><Heart size={22} strokeWidth={1.2} /></div><h3>Моменты на память</h3><p>Украшения для подарков, важных событий и моментов, которые хочется сохранить.</p></div>
-          </div>
-        </section>
-
-        <section className="contact-section" id="contact">
-          <div className="contact-glow" />
-          <div className="contact-inner">
-            <SectionEyebrow>ENTER THE WORLD OF DIAMONDS</SectionEyebrow>
-            <h2>Почувствуйте<br /><em>роскошь Дубая.</em></h2>
-            <p>Откройте подборку Fotimaxon Diamond и найдите украшение, которое станет главным акцентом вашего образа.</p>
-            <a className="button button-gold" href="#selection">Смотреть украшения <ArrowUpRight size={16} /></a>
-            <span className="contact-footnote">БУТИК · ТАШКЕНТ</span>
-          </div>
-          <div className="contact-decoration"><Diamond size={170} strokeWidth={0.45} /></div>
-        </section>
-      </main>
-
-      <footer className="site-footer">
-        <div className="footer-top">
-          <div className="footer-brand"><BrandMark light /><p>Искусство быть неповторимой.</p></div>
-          <div className="footer-nav"><span>НАВИГАЦИЯ</span><a href="#collections">Коллекции</a><a href="#selection">Украшения</a><a href="#about">О ювелирном доме</a></div>
-          <div className="footer-nav"><span>СВЯЗЬ</span><a href="#contact">Консультация</a><a href="#top">Наверх ↑</a></div>
-          <div className="footer-note"><span>FOTIMAXON DIAMOND</span><p>Создано с любовью к красоте, которая остаётся.</p></div>
-        </div>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} FOTIMAXON DIAMOND</span><span>MADE TO SHINE <Diamond size={12} /></span><span>ТАШКЕНТ, УЗБЕКИСТАН</span></div>
-      </footer>
+      {renderFooter()}
 
       {menuOpen && (
-        <div className="mobile-menu-overlay" role="dialog" aria-modal="true" aria-label="Мобильное меню">
+        <div className="mobile-menu-overlay" role="dialog" aria-modal="true" aria-label="Mobile navigation">
           <div className="mobile-menu-panel">
-            <div className="mobile-menu-head"><BrandMark light /><button className="icon-button" onClick={closeMenu} aria-label="Закрыть меню"><X /></button></div>
-            <nav>{[["Коллекции", "#collections"], ["Украшения", "#selection"], ["О ювелирном доме", "#about"], ["Контакты", "#contact"]].map(([label, href]) => <a key={href} href={href} onClick={closeMenu}>{label}<ArrowUpRight size={18} /></a>)}</nav>
+            <div className="mobile-menu-head"><BrandMark light /><button className="icon-button" onClick={() => setMenuOpen(false)} aria-label={t.close}><X /></button></div>
+            <nav>
+              {[
+                [t.navHome, "home"], [t.navCatalog, "catalog"], [t.navAbout, "about"], [t.navContacts, "contacts"]
+              ].map(([label, route]) => <a key={route} href={"#/" + (route === "home" ? "" : route)} onClick={(e) => { e.preventDefault(); goTo(route); }}>{label}<ArrowUpRight size={18} /></a>)}
+              <div className="mobile-language-switcher">{["ru", "en", "uz"].map((lang) => <button key={lang} className={language === lang ? "language-active" : ""} onClick={() => setLanguage(lang)}>{lang.toUpperCase()}</button>)}</div>
+            </nav>
             <span className="mobile-menu-caption">FOTIMAXON DIAMOND · TASHKENT</span>
           </div>
-          <button className="mobile-menu-backdrop" onClick={closeMenu} aria-label="Закрыть меню" />
+          <button className="mobile-menu-backdrop" onClick={() => setMenuOpen(false)} aria-label={t.close} />
         </div>
       )}
 
       {selectedProduct && (
         <div className="modal-backdrop" role="presentation" onClick={() => setSelectedProduct(null)}>
           <div className="product-modal" role="dialog" aria-modal="true" aria-label={selectedProduct.name} onClick={(event) => event.stopPropagation()}>
-            <button className="modal-close icon-button" onClick={() => setSelectedProduct(null)} aria-label="Закрыть"><X size={20} /></button>
+            <button className="modal-close icon-button" onClick={() => setSelectedProduct(null)} aria-label={t.close}><X size={20} /></button>
             <div className="modal-image"><img src={selectedProduct.image} alt={selectedProduct.name} /></div>
             <div className="modal-copy">
-              <SectionEyebrow>{selectedProduct.brand} · {selectedProduct.category}</SectionEyebrow>
+              <SectionEyebrow>{selectedProduct.brand} · {typeLabel(selectedProduct.type)}</SectionEyebrow>
               <h2>{selectedProduct.name}</h2>
-              <p>{selectedProduct.description}</p>
-              <div className="modal-product-specs">
-                <span><Gem size={15} /> Золото 750 пробы</span>
-                <span><Diamond size={15} /> Бриллианты</span>
-                <span><Sparkles size={15} /> {selectedProduct.stones.join(", ")}</span>
-              </div>
+              <p>{selectedProduct.desc[language]}</p>
+              <div className="modal-product-specs"><span><Gem size={15} /> {t.modalGold}</span><span><Diamond size={15} /> {t.diamondSpec}</span><span><Sparkles size={15} /> {selectedProduct.stones.map(stoneLabel).join(", ")}</span></div>
               <div className="modal-divider" />
-              <span className="modal-price">Стоимость и наличие уточняйте у консультанта</span>
-              <a href="#contact" className="button button-gold" onClick={() => setSelectedProduct(null)}>Запросить информацию <ArrowUpRight size={16} /></a>
+              <span className="modal-price">{t.noPrice}</span>
+              <a href="https://t.me/fotimaxon_gold" target="_blank" rel="noreferrer" className="button button-gold">{t.modalRequest} <ArrowUpRight size={16} /></a>
             </div>
           </div>
         </div>
