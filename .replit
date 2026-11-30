@@ -1,4 +1,4 @@
-modules = ["nodejs-20", "web", "python-base-3.13"]
+modules = ["nodejs-20", "web", "python-base-3.13", "postgresql-16"]
 
 [nix]
 channel = "stable-25_05"
@@ -44,6 +44,10 @@ args = "cd artifacts/mockup-sandbox && PORT=23636 BASE_PATH=/__mockup/ npm run d
 
 [workflows.workflow.metadata]
 outputType = "console"
+
+[[ports]]
+localPort = 3002
+externalPort = 3002
 
 [[ports]]
 localPort = 5000

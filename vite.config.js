@@ -6,7 +6,13 @@ export default defineConfig({
   server: {
     host: "0.0.0.0",
     allowedHosts: true,
-    // Development-only isolated design previews; excluded from production output.
-    proxy: { "/__mockup": "http://127.0.0.1:23636" }
+    proxy: {
+      "/api": {
+        target: process.env.VITE_API_PROXY_TARGET || "http://127.0.0.1:3001",
+        changeOrigin: true
+      },
+      // Development-only isolated design previews; excluded from production output.
+      "/__mockup": "http://127.0.0.1:23636"
+    }
   }
 });

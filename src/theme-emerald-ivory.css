@@ -505,3 +505,160 @@ body { font-family: "DM Sans", sans-serif; }
 @media (prefers-reduced-motion:reduce) {
   .catalog-assurance .assurance-sticker { opacity:1!important; transform:none!important; }
 }
+
+.hero-brand-slogan {
+  margin:13px 0 0;
+  color:var(--gold-light);
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+}
+.hero-content .hero-brand-slogan { animation:heroTextIn .56s .78s cubic-bezier(.2,.7,.2,1) both; }
+.story-brand-slogan {
+  margin:-9px 0 20px;
+  color:var(--gold);
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+
+.contact-card-button {
+  width:100%;
+  text-align:left;
+  font:inherit;
+  cursor:pointer;
+  appearance:none;
+}
+.contact-card-button:hover { transform:translateY(-4px); border-color:rgba(169,137,88,.6); box-shadow:0 14px 34px rgba(18,59,48,.08); }
+.contact-card-button:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+.contact-card-button > strong { max-width:100%; font-size:clamp(16px,1.7vw,22px); line-height:1.4; overflow-wrap:anywhere; }
+
+.map-chooser-backdrop {
+  position:fixed;
+  z-index:1200;
+  inset:0;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  background:rgba(4,20,16,.72);
+  backdrop-filter:blur(8px);
+  animation:menuScrimIn .22s ease both;
+}
+.map-chooser {
+  position:relative;
+  width:min(470px,100%);
+  max-height:min(84vh,720px);
+  overflow:auto;
+  padding:36px;
+  color:var(--ink);
+  background:#f7f3e9;
+  border:1px solid rgba(197,166,108,.58);
+  box-shadow:0 28px 90px rgba(0,0,0,.28);
+  animation:modalPanelIn .35s cubic-bezier(.2,.7,.2,1) both;
+}
+.map-chooser-close { position:absolute; top:16px; right:16px; color:var(--green); }
+.map-chooser .eyebrow { margin-right:35px; }
+.map-chooser h2 { margin:19px 35px 12px 0; color:var(--green); font:400 32px/1.15 "Playfair Display",serif; }
+.map-chooser-hint { margin:0 0 22px; color:#6d7067; font-size:13px; line-height:1.7; }
+.map-chooser-address { margin-bottom:20px; padding:16px 18px; background:#ece6d9; border-left:2px solid var(--gold); }
+.map-chooser-address strong { display:block; margin-bottom:4px; color:var(--green); font:500 19px/1.3 "Playfair Display",serif; }
+.map-chooser-address span { color:#676b62; font-size:12px; line-height:1.6; }
+.map-provider-list { display:grid; gap:9px; }
+.map-provider-link {
+  min-height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:12px 14px;
+  color:var(--green);
+  background:rgba(255,255,255,.55);
+  border:1px solid rgba(18,59,48,.18);
+  text-decoration:none;
+  font-size:12px;
+  letter-spacing:.04em;
+  transition:background-color .22s ease,border-color .22s ease,transform .22s ease;
+}
+.map-provider-link:hover, .map-provider-link:focus-visible { background:#fffdf7; border-color:rgba(169,137,88,.72); transform:translateY(-1px); outline:none; }
+.map-provider-link:focus-visible { box-shadow:0 0 0 3px rgba(169,137,88,.18); }
+.map-provider-link > span { display:flex; align-items:center; gap:11px; }
+.map-provider-mark { width:27px; height:27px; display:grid; place-items:center; color:#c5a66c; border:1px solid rgba(169,137,88,.38); border-radius:50%; font:500 10px "DM Sans",sans-serif; }
+
+.admin-page { min-height:70vh; max-width:1200px; margin:0 auto; padding:76px clamp(22px,5vw,76px) 110px; }
+.admin-page-heading { margin-bottom:34px; }
+.admin-eyebrow { color:var(--gold); font-size:9px; font-weight:600; letter-spacing:.22em; }
+.admin-page-heading h1 { margin:13px 0 0; color:var(--green); font:400 clamp(38px,5vw,60px)/1.05 "Playfair Display",serif; }
+.admin-status-card, .admin-login-card { width:min(540px,100%); margin:0 auto; padding:34px; color:var(--green); background:#f5f0e5; border:1px solid rgba(169,137,88,.38); }
+.admin-status-card { text-align:center; }
+.admin-status-card > svg { color:var(--gold); }
+.admin-status-card h2, .admin-login-card h2 { margin:14px 0 10px; font:400 25px/1.2 "Playfair Display",serif; }
+.admin-status-card p { margin:0; color:#6d7067; font-size:13px; line-height:1.75; }
+.admin-login-card { display:grid; gap:16px; }
+.admin-login-card h2 { margin:0 0 4px; }
+.admin-login-card label, .admin-product-form label { display:grid; gap:7px; color:#48564d; font-size:11px; font-weight:600; letter-spacing:.04em; }
+.admin-login-card input, .admin-product-form input:not([type="checkbox"]), .admin-product-form select, .admin-product-form textarea {
+  width:100%;
+  min-height:42px;
+  padding:10px 12px;
+  color:var(--ink);
+  background:#fffdf7;
+  border:1px solid rgba(18,59,48,.2);
+  border-radius:0;
+  font:400 13px "DM Sans",sans-serif;
+}
+.admin-login-card input:focus, .admin-product-form input:focus, .admin-product-form select:focus, .admin-product-form textarea:focus {
+  outline:2px solid rgba(169,137,88,.5);
+  outline-offset:1px;
+}
+.admin-login-card .button { justify-self:start; gap:9px; }
+.admin-workspace { display:grid; gap:24px; }
+.admin-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.admin-toolbar h2 { margin:0; color:var(--green); font:400 30px "Playfair Display",serif; }
+.admin-toolbar h2 span { color:var(--gold); font:500 13px "DM Sans",sans-serif; }
+.admin-toolbar > div { display:flex; align-items:center; gap:12px; }
+.admin-toolbar .button, .admin-logout, .admin-edit-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.admin-logout, .admin-edit-button { min-height:42px; padding:9px 12px; color:var(--green); background:transparent; border:1px solid rgba(18,59,48,.24); cursor:pointer; }
+.admin-product-form { padding:26px; background:#f6f1e6; border:1px solid rgba(169,137,88,.36); }
+.admin-form-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; }
+.admin-form-heading h3 { margin:0; color:var(--green); font:400 24px "Playfair Display",serif; }
+.admin-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.admin-form-wide { grid-column:1/-1; }
+.admin-product-form textarea { resize:vertical; }
+.admin-publish-toggle { align-self:end; display:flex!important; align-items:center; min-height:42px; }
+.admin-publish-toggle input { accent-color:var(--green); }
+.admin-soft-delete-note { margin:18px 0 0; color:#76766e; font-size:11px; line-height:1.6; }
+.admin-form-actions { display:flex; gap:10px; margin-top:18px; }
+.admin-form-actions .button { display:inline-flex; align-items:center; gap:8px; }
+.admin-product-list { display:grid; gap:10px; }
+.admin-product-row { display:flex; align-items:center; gap:15px; min-width:0; padding:12px; background:#f8f5ed; border:1px solid rgba(18,59,48,.13); }
+.admin-product-row > img { width:64px; height:64px; flex:0 0 64px; object-fit:cover; background:#e8e3d9; }
+.admin-product-row-copy { min-width:0; display:grid; gap:4px; flex:1; }
+.admin-product-row-copy strong { color:var(--green); font:500 17px/1.2 "Playfair Display",serif; }
+.admin-product-row-copy span, .admin-product-row-copy small { color:#77776d; font-size:10px; line-height:1.5; overflow-wrap:anywhere; }
+.admin-edit-button { flex:0 0 auto; font-size:10px; }
+.admin-error { color:#8b3427; font-size:12px; }
+.admin-notice { color:#315c3d; font-size:12px; }
+
+@media (max-width:700px) {
+  .hero-brand-slogan { font-size:9px; letter-spacing:.16em; }
+  .story-brand-slogan { margin-top:-5px; font-size:9px; }
+  .map-chooser-backdrop { place-items:end center; padding:0; }
+  .map-chooser { width:100%; max-height:84svh; padding:27px 22px calc(24px + env(safe-area-inset-bottom)); border-radius:14px 14px 0 0; }
+  .map-chooser h2 { font-size:29px; }
+  .admin-page { padding:46px 20px 76px; }
+  .admin-status-card, .admin-login-card { padding:25px 21px; }
+  .admin-toolbar { align-items:flex-start; flex-direction:column; }
+  .admin-toolbar > div { width:100%; flex-wrap:wrap; }
+  .admin-form-grid { grid-template-columns:1fr; }
+  .admin-form-wide { grid-column:auto; }
+  .admin-product-form { padding:20px 16px; }
+  .admin-product-row { align-items:flex-start; flex-wrap:wrap; }
+  .admin-product-row-copy { flex-basis:calc(100% - 79px); }
+  .admin-edit-button { margin-left:79px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .hero-content .hero-brand-slogan { animation:none!important; opacity:1; transform:none; }
+  .map-chooser-backdrop, .map-chooser { animation:none!important; }
+}

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const pages = [
   { name: "главная", route: "/#/", selector: ".page-home" },
   { name: "каталог", route: "/#/catalog", selector: ".page-catalog" },
-  { name: "о компании", route: "/#/about", selector: ".page-about" },
+  { name: "о бренде", route: "/#/about", selector: ".page-about" },
   { name: "контакты", route: "/#/contacts", selector: ".page-contacts" }
 ];
 
