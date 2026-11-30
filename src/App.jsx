@@ -132,7 +132,7 @@ function App() {
     const result = products.filter((item) => {
       const categoryMatch = activeCategory === "Все" || item.category === activeCategory;
       const brandMatch = selectedBrands.length === 0 || selectedBrands.includes(item.brand);
-      const stoneMatch = selectedStones.length === 0 || selectedStones.every((stone) => item.stones.includes(stone));
+      const stoneMatch = selectedStones.length === 0 || selectedStones.some((stone) => item.stones.includes(stone));
       const textMatch = !query || [item.name, item.brand, item.category, item.description, ...item.stones]
         .join(" ").toLocaleLowerCase("ru").includes(query);
       return categoryMatch && brandMatch && stoneMatch && textMatch;
@@ -254,10 +254,10 @@ function App() {
         <section className="selection-section section-pad" id="selection">
           <div className="section-heading selection-heading">
             <div>
-              <SectionEyebrow>EXCLUSIVE DIAMOND MOOD</SectionEyebrow>
-              <h2>Dubai Diamond <em>selection</em></h2>
+              <SectionEyebrow>FOTIMAXON DIAMOND CATALOG</SectionEyebrow>
+              <h2>Каталог <em>украшений</em></h2>
             </div>
-            <p>Четыре направления сияния.<br />Одна эстетика — без компромиссов.</p>
+            <p>Выбирайте по типу изделия, бренду<br />и драгоценным или полудрагоценным вставкам.</p>
           </div>
           <div className="catalog-assurance">
             <div><Gem size={18} /><span>Золото 750 пробы</span></div>
