@@ -216,7 +216,7 @@ function App() {
             <SectionEyebrow>LET YOUR STORY SHINE</SectionEyebrow>
             <h2>Ваше особенное<br /><em>начинается здесь.</em></h2>
             <p>Приходите за вдохновением. Мы поможем подобрать украшение, которое станет именно вашим.</p>
-            <a className="button button-gold" href="mailto:hello@fotimaxondiamond.uz?subject=Fotimaxon%20Diamond%20-%20%D0%9A%D0%BE%D0%BD%D1%81%D1%83%D0%BB%D1%8C%D1%82%D0%B0%D1%86%D0%B8%D1%8F">Запросить консультацию <ArrowUpRight size={16} /></a>
+            <a className="button button-gold" href="#selection">Смотреть украшения <ArrowUpRight size={16} /></a>
             <span className="contact-footnote">БУТИК · ТАШКЕНТ</span>
           </div>
           <div className="contact-decoration"><Diamond size={170} strokeWidth={0.45} /></div>
