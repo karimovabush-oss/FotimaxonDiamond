@@ -5,12 +5,12 @@ import {
 } from "lucide-react";
 
 const photos = {
-  hero: "/images/dubai-necklace-v2.webp",
+  hero: "/images/dubai-necklace-v3.webp",
   ring: "/images/dubai-ring.webp",
-  necklace: "/images/dubai-necklace-v2.webp",
-  earrings: "/images/dubai-earrings-v2.webp",
-  bracelet: "/images/dubai-bracelet-v2.webp",
-  story: "/images/dubai-necklace-v2.webp",
+  necklace: "/images/dubai-necklace-v3.webp",
+  earrings: "/images/dubai-earrings-v3.webp",
+  bracelet: "/images/dubai-bracelet-v3.webp",
+  story: "/images/dubai-necklace-v3.webp",
   detail: "/images/dubai-ring.webp"
 };
 
