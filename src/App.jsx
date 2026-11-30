@@ -111,7 +111,7 @@ const i18n = {
     heroCopy: "Откройте мир исключительных ювелирных украшений, где каждая деталь создана для тех, кто ценит истинную роскошь.",
     heroButton: "ОТКРЫТЬ КАТАЛОГ", heroAbout: "О ЮВЕЛИРНОМ ДОМЕ", scroll: "ПРОКРУТИТЬ",
     editorialGroups: ["Бриллиантовая коллекция", "Dubai Diamond Collection", "Эксклюзивные украшения", "Signature Pieces"],
-    intro: "Dubai Diamond —", introEm: "искусство сиять ярче.",
+    intro: "Fotimaxon Diamond —", introEm: "искусство сиять ярче.",
     collectionEyebrow: "THE DUBAI DIAMOND EDIT", collectionTitle: "Коллекции", collectionTitleEm: "бриллиантового света",
     collectionCopy: "Выберите направление и откройте для себя мир Fotimaxon Diamond.",
     collectionNotes: ["Бриллиантовый акцент", "Искусство огранки", "Драгоценное сияние", "Ювелирная механика"],
@@ -163,7 +163,7 @@ const i18n = {
     heroCopy: "Discover exceptional jewellery, where every detail is made for those who recognize true luxury.",
     heroButton: "EXPLORE THE CATALOG", heroAbout: "ABOUT THE HOUSE", scroll: "SCROLL",
     editorialGroups: ["Diamond Collection", "Dubai Diamond Collection", "Exclusive Jewelry", "Signature Pieces"],
-    intro: "Dubai Diamond —", introEm: "the art of shining brighter.",
+    intro: "Fotimaxon Diamond —", introEm: "the art of shining brighter.",
     collectionEyebrow: "THE DUBAI DIAMOND EDIT", collectionTitle: "Collections of", collectionTitleEm: "brilliant light",
     collectionCopy: "Choose a category and discover the world of Fotimaxon Diamond.",
     collectionNotes: ["A touch of diamonds", "The art of cutting", "Precious brilliance", "Jewellery timepieces"],
@@ -215,7 +215,7 @@ const i18n = {
     heroCopy: "Har bir detali haqiqiy hashamatni qadrlaydiganlar uchun yaratilgan betakror zargarlik buyumlari olamini kashf eting.",
     heroButton: "KATALOGNI OCHISH", heroAbout: "ZARGARLIK UYI HAQIDA", scroll: "PASTGA",
     editorialGroups: ["Brilliantlar kolleksiyasi", "Dubai Diamond Collection", "Eksklyuziv taqinchoqlar", "Signature Pieces"],
-    intro: "Dubai Diamond —", introEm: "yanada yorqin porlash san’ati.",
+    intro: "Fotimaxon Diamond —", introEm: "yanada yorqin porlash san’ati.",
     collectionEyebrow: "THE DUBAI DIAMOND EDIT", collectionTitle: "Brilliant", collectionTitleEm: "jilosidagi kolleksiyalar",
     collectionCopy: "Yo‘nalishni tanlang va Fotimaxon Diamond olamini kashf eting.",
     collectionNotes: ["Brilliant jilosi", "Qirralar san’ati", "Qimmatbaho yaltirash", "Zargarlik soatlari"],
@@ -312,6 +312,33 @@ function BrandMark({ light = false }) {
 
 function SectionEyebrow({ children }) {
   return <div className="eyebrow"><span />{children}</div>;
+}
+
+function AssuranceSticker({ type }) {
+  return (
+    <span className={"assurance-sticker assurance-sticker--" + type} aria-hidden="true">
+      {type === "gold" ? (
+        <svg viewBox="0 0 40 40" fill="none">
+          <path className="sticker-metal" d="m8 15 6-7h12l6 7-3 17H11L8 15Z" />
+          <path className="sticker-facet" d="M8 15h24M14 8l-2 7 3 17m11-24 2 7-3 17" />
+          <path className="sticker-glint" d="m11 14 4-4h9" />
+          <text className="sticker-stamp" x="20" y="24">750</text>
+        </svg>
+      ) : type === "diamond" ? (
+        <svg viewBox="0 0 40 40" fill="none">
+          <path className="sticker-stone" d="m6 14 6-7h16l6 7-14 20L6 14Z" />
+          <path className="sticker-facet" d="M6 14h28M12 7l3 7 5 20m8-27-3 7-5 20" />
+          <path className="sticker-sparkle" d="M34 5v5m-2.5-2.5h5" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 40 40" fill="none">
+          <path className="sticker-stone" d="M20 5C15 10 9 16 9 23a11 11 0 0 0 22 0C31 16 25 10 20 5Z" />
+          <path className="sticker-facet" d="M14 15h12m-6-8v25m-8-17 8 5 8-5" />
+          <path className="sticker-sparkle" d="M33 8v4m-2-2h4" />
+        </svg>
+      )}
+    </span>
+  );
 }
 
 function readSavedFavorites() {
@@ -690,9 +717,9 @@ function App() {
           <section className="section-pad catalog-content">
             <p className="catalog-demo-banner">{t.demo}</p>
             <div className="catalog-assurance">
-              <div><Gem size={18} /><span>{t.gold750}</span></div><i />
-              <div><Diamond size={18} /><span>{t.diamondsEvery}</span></div><i />
-              <div><Sparkles size={18} /><span>{t.stoneVariety}</span></div>
+              <div><AssuranceSticker type="gold" /><span>{t.gold750}</span></div><i />
+              <div><AssuranceSticker type="diamond" /><span>{t.diamondsEvery}</span></div><i />
+              <div><AssuranceSticker type="stone" /><span>{t.stoneVariety}</span></div>
             </div>
             <div className="catalog-toolbar">
               <div className="catalog-search"><Search size={17} /><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder={t.searchPlaceholder} aria-label={t.searchPlaceholder} />{searchQuery && <button onClick={() => setSearchQuery("")} aria-label="Clear search"><X size={15} /></button>}</div>

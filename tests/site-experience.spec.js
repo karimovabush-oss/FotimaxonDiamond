@@ -21,6 +21,39 @@ test("all routes and languages render without runtime errors", async ({ page }) 
   expect(errors).toEqual([]);
 });
 
+test("brand banner and illustrated catalog advantages stay localized and motion-safe", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#/");
+
+  const banner = page.locator(".intro-strip p").first();
+  await expect(banner).toHaveText("Fotimaxon Diamond — искусство сиять ярче.");
+  await expect(page.locator(".intro-caption")).toHaveText("FOTIMAXON DIAMOND · ТАШКЕНТ");
+
+  const translations = [
+    { language: "en", text: "Fotimaxon Diamond — the art of shining brighter.", caption: "FOTIMAXON DIAMOND · TASHKENT" },
+    { language: "uz", text: "Fotimaxon Diamond — yanada yorqin porlash san’ati.", caption: "FOTIMAXON DIAMOND · TOSHKENT" },
+    { language: "ru", text: "Fotimaxon Diamond — искусство сиять ярче.", caption: "FOTIMAXON DIAMOND · ТАШКЕНТ" }
+  ];
+  for (const { language, text, caption } of translations) {
+    await page.locator(".language-switcher button").filter({ hasText: language.toUpperCase() }).click();
+    await expect(banner).toHaveText(text);
+    await expect(page.locator(".intro-caption")).toHaveText(caption);
+  }
+
+  await page.goto("/#/catalog");
+  await expect(page.locator(".catalog-assurance > div").nth(0)).toContainText("Золото 750 пробы");
+  await expect(page.locator(".catalog-assurance > div").nth(1)).toContainText("Бриллианты в каждом изделии");
+  await expect(page.locator(".catalog-assurance > div").nth(2)).toContainText("Драгоценные и полудрагоценные вставки");
+  await expect(page.locator(".catalog-assurance .assurance-sticker")).toHaveCount(3);
+  await expect(page.locator(".assurance-sticker--gold .sticker-glint")).toHaveCSS("animation-name", "assuranceGlint");
+  await expect(page.locator(".assurance-sticker--diamond .sticker-sparkle")).toHaveCSS("animation-name", "assuranceTwinkle");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".catalog-assurance .assurance-sticker").first()).toHaveCSS("opacity", "1");
+  await expect(page.locator(".catalog-assurance .assurance-sticker").first()).toHaveCSS("animation-name", "none");
+});
+
 test("catalog search, brand filters, sorting, favorites and detail dialog work", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/#/catalog");
