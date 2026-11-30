@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 
 const photos = {
-  hero: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&crop=center&w=1600&h=1300&q=95",
+  hero: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&crop=center&w=1400&h=1150&q=95",
   ring: "/images/dubai-ring.webp",
   necklace: "https://images.pexels.com/photos/32988525/pexels-photo-32988525.jpeg?auto=compress&cs=tinysrgb&w=1800",
   earrings: "/images/dubai-earrings-v3.webp",
@@ -352,19 +352,11 @@ function App() {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
-      document.documentElement.style.setProperty("--scroll-progress", String(Math.min(window.scrollY / 1000, 1)));
-      document.documentElement.style.setProperty("--hero-shift", String(Math.min(window.scrollY, 1000) * 0.034) + "px");
-    };
-    const onPointerMove = (event) => {
-      document.documentElement.style.setProperty("--pointer-x", event.clientX + "px");
-      document.documentElement.style.setProperty("--pointer-y", event.clientY + "px");
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
     onScroll();
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("pointermove", onPointerMove);
     };
   }, []);
 
@@ -497,7 +489,7 @@ function App() {
       {page === "home" && (
         <main>
           <section className="hero">
-            <img className="hero-image" src={photos.hero} alt="" aria-hidden="true" fetchPriority="high" decoding="async" />
+            <img className="hero-image" src={photos.hero} alt="" aria-hidden="true" fetchpriority="high" decoding="async" />
             <div className="hero-content page-gutter">
               <SectionEyebrow>{t.heroEyebrow}</SectionEyebrow>
               <h1>{t.heroTitle}<br /><em>{t.heroTitleEm}</em></h1>
