@@ -24,7 +24,7 @@ const messages = {
     softDeleteNote: "Товар не удаляется физически: отсутствие в наличии или снятие с публикации сохраняет запись и историю.",
     saved: "Изменения сохранены.", validation: "Проверьте обязательные поля и формат цены/фото.",
     noProducts: "Изделий пока нет.", demo: "Демо-товар",
-    adminUnavailable: "Сервер каталога временно недоступен.",
+    adminUnavailable: "Управление каталогом временно недоступно.",
     skuConflict: "Такой артикул уже используется.",
     saveError: "Не удалось сохранить изменения.", sortOrder: "Порядок показа",
     characteristics: "Характеристики", accessDenied: "Нет доступа администратора."
@@ -50,7 +50,7 @@ const messages = {
     softDeleteNote: "Products are never physically deleted: stock and publication changes preserve the record and history.",
     saved: "Changes saved.", validation: "Check required fields and the price/photo format.",
     noProducts: "No products yet.", demo: "Demo item",
-    adminUnavailable: "The catalog server is temporarily unavailable.",
+    adminUnavailable: "Catalog management is temporarily unavailable.",
     skuConflict: "That SKU is already in use.",
     saveError: "The changes could not be saved.", sortOrder: "Display order",
     characteristics: "Specifications", accessDenied: "Administrator access is required."
@@ -76,7 +76,7 @@ const messages = {
     softDeleteNote: "Buyum butunlay o‘chirilmaydi: mavjudlik yoki nashr holatini o‘zgartirish yozuv va tarixni saqlaydi.",
     saved: "O‘zgarishlar saqlandi.", validation: "Majburiy maydonlar va narx/surat formatini tekshiring.",
     noProducts: "Hozircha buyumlar yo‘q.", demo: "Demo buyum",
-    adminUnavailable: "Katalog serveri vaqtincha ishlamayapti.",
+    adminUnavailable: "Katalogni boshqarish vaqtincha ishlamayapti.",
     skuConflict: "Bu artikul allaqachon ishlatilmoqda.",
     saveError: "O‘zgarishlarni saqlab bo‘lmadi.", sortOrder: "Ko‘rsatish tartibi",
     characteristics: "Xususiyatlar", accessDenied: "Administrator huquqi talab etiladi."
@@ -258,7 +258,7 @@ export default function AdminPage({ language, categories, typeLabel }) {
         <section className="admin-status-card" role="status">
           <LockKeyhole size={28} />
           <h2>{status.unavailable ? t.adminUnavailable : t.notConfigured}</h2>
-          <p>{status.unavailable ? t.adminUnavailable : t.notConfiguredBody}</p>
+          <p>{t.notConfiguredBody}</p>
         </section>
       )}
 
@@ -277,7 +277,7 @@ export default function AdminPage({ language, categories, typeLabel }) {
           <div className="admin-toolbar">
             <h2>{t.products} <span>{products.length}</span></h2>
             <div>
-              <button className="button button-gold" type="button" onClick={startCreate}><Plus size={16} />{t.newProduct}</button>
+              <button className="button button-gold" type="button" onClick={startCreate} disabled={busy}><Plus size={16} />{t.newProduct}</button>
               <button className="admin-logout" type="button" onClick={logout} disabled={busy}><LogOut size={15} />{t.logout}</button>
             </div>
           </div>
@@ -289,7 +289,7 @@ export default function AdminPage({ language, categories, typeLabel }) {
             <form className="admin-product-form" onSubmit={saveProduct}>
               <div className="admin-form-heading">
                 <h3>{editingId ? t.editTitle : t.createTitle}</h3>
-                <button type="button" className="icon-button" onClick={() => { setFormOpen(false); setEditingId(null); setForm(emptyForm()); }} aria-label={t.cancel}><X size={18} /></button>
+                <button type="button" className="icon-button" onClick={() => { setFormOpen(false); setEditingId(null); setForm(emptyForm()); }} aria-label={t.cancel} disabled={busy}><X size={18} /></button>
               </div>
               <div className="admin-form-grid">
                 {["ru", "en", "uz"].map((lang) => (
@@ -334,7 +334,7 @@ export default function AdminPage({ language, categories, typeLabel }) {
               <p className="admin-soft-delete-note">{t.softDeleteNote}</p>
               <div className="admin-form-actions">
                 <button className="button button-gold" type="submit" disabled={busy}><Save size={15} />{t.save}</button>
-                <button className="button button-outline" type="button" onClick={() => { setFormOpen(false); setEditingId(null); setForm(emptyForm()); }}>{t.cancel}</button>
+                <button className="button button-outline" type="button" onClick={() => { setFormOpen(false); setEditingId(null); setForm(emptyForm()); }} disabled={busy}>{t.cancel}</button>
               </div>
             </form>
           )}
@@ -349,7 +349,7 @@ export default function AdminPage({ language, categories, typeLabel }) {
                   <span>{product.brand} · {typeLabel(product.category)}{product.sku ? ` · ${product.sku}` : ""}</span>
                   <small>{product.availability === "in_stock" ? t.inStock : product.availability === "out_of_stock" ? t.outOfStock : t.unknown} · {product.published ? t.published : t.hidden}{product.isDemo ? ` · ${t.demo}` : ""}</small>
                 </div>
-                <button className="admin-edit-button" type="button" onClick={() => startEdit(product)}>{t.edit}<ArrowUpRight size={14} /></button>
+                <button className="admin-edit-button" type="button" onClick={() => startEdit(product)} disabled={busy}>{t.edit}<ArrowUpRight size={14} /></button>
               </article>
             ))}
           </div>

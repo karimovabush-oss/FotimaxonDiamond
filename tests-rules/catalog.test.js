@@ -78,8 +78,24 @@ test("server rules reject malformed data and client-controlled timestamps", asyn
     { category: "Charms" }, { priceAmount: -1 }, { availability: "invented" },
     { imageUrl: "javascript:alert(1)" }, { published: "true" },
     { names: { ru: "", en: "", uz: "" } }, { sortOrder: 1.5 }, { unexpected: true },
-    { createdAt: "not-a-timestamp" }, { updatedAt: "not-a-timestamp" }
+    { createdAt: "not-a-timestamp" }, { updatedAt: "not-a-timestamp" },
+    { gemstones: [42] }, { gemstones: ["Diamond", {}] },
+    { gemstones: [true] }, { gemstones: [null] },
+    { gemstones: ["Diamond\nEmerald"] },
+    { gemstones: [""] }, { gemstones: ["x".repeat(51)] },
+    { gemstones: Array(21).fill("Diamond") },
+    { gemstones: [...Array(19).fill("Diamond"), 42] },
+    { imageUrl: "/\\evil.example/image.png" }, { imageUrl: "/images/\u0001file.png" },
+    { imageUrl: "https://user:password@example.test/image.png" }
   ]) await assertFails(setDoc(doc(db, "products", "invalid"), { ...validProduct(), ...overrides }));
+});
+test("valid image URLs and the complete twenty-stone list remain accepted", async () => {
+  const db = env.authenticatedContext("test-admin").firestore();
+  for (const [index, imageUrl] of ["/images/ring.png", "https://images.example.test", "https://images.example.test/ring.png?q=95"].entries()) {
+    await assertSucceeds(setDoc(doc(db, "products", `valid-image-${index}`), {
+      ...validProduct(), imageUrl, gemstones: Array(20).fill("Diamond")
+    }));
+  }
 });
 test("admin history is append-only and never public", async () => {
   const db = env.authenticatedContext("test-admin").firestore();

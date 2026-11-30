@@ -118,6 +118,20 @@ test("unconfigured admin has no login, including after browser storage tampering
   await expect(page.locator(".admin-workspace")).toHaveCount(0);
 });
 
+test("Firebase initialization failure closes admin without an uncaught JS error", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.route("**/src/lib/firebase.js*", route => route.fulfill({
+    contentType: "application/javascript",
+    body: 'export const firebaseConfigured = true; export function getFirebase() { throw new Error("Initialization failed"); }'
+  }));
+  await page.goto("/#/admin");
+  await expect(page.locator(".admin-status-card")).toContainText("Управление каталогом временно недоступно.");
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await expect(page.locator(".admin-workspace")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test("production without Firebase fails closed without demo, emulator or API dependencies", async ({ page }) => {
   const apiRequests = [];
   page.on("request", request => { if (request.url().includes("/api/")) apiRequests.push(request.url()); });

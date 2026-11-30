@@ -21,6 +21,16 @@ export default defineConfig({
   fullyParallel: true,
   workers: 2,
   reporter: "list",
+  projects: [
+    { name: "site", testIgnore: "admin-publish-workflow.spec.js" },
+    // Run publication changes after the read-only catalog checks so both test
+    // groups exercise the real collection without racing its product counts.
+    {
+      name: "admin-workflow",
+      testMatch: "admin-publish-workflow.spec.js",
+      dependencies: ["site"]
+    }
+  ],
   use: {
     baseURL: "http://127.0.0.1:4173",
     browserName: "chromium",

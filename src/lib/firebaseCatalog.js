@@ -41,7 +41,13 @@ export function observeAdmin(onStatus) {
     onStatus({ configured: false, authenticated: false });
     return () => {};
   }
-  const { auth } = getFirebase();
+  let auth;
+  try {
+    ({ auth } = getFirebase());
+  } catch {
+    onStatus({ configured: false, authenticated: false, unavailable: true });
+    return () => {};
+  }
   let revision = 0;
   const unsubscribe = onAuthStateChanged(auth, async user => {
     const current = ++revision;

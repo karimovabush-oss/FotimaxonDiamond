@@ -13,6 +13,15 @@ service cloud.firestore {
         && value.ru.size() <= maxLength && value.en.size() <= maxLength && value.uz.size() <= maxLength
         && (!required || (value.ru.size() > 0 && value.en.size() > 0 && value.uz.size() > 0));
     }
+    function validStones(stones) {
+      // Typed equality rejects numbers/null/maps even if join coerces them.
+      // A bounded regex avoids twenty nested validators exceeding the Rules
+      // expression budget. Control characters cannot be gemstone names.
+      let joined = stones.join('\n');
+      return stones is list && stones.size() <= 20 && (stones.size() == 0 ||
+        (stones == joined.split('\n') &&
+          joined.matches('[^\\x00-\\x1f\\x7f]{1,50}(\\n[^\\x00-\\x1f\\x7f]{1,50}){0,19}')));
+    }
     function productValid(p) {
       return p.keys().hasAll(['names', 'descriptions', 'brand', 'category', 'sku', 'priceAmount',
           'priceCurrency', 'imageUrl', 'gemstones', 'characteristics', 'availability',
@@ -29,8 +38,10 @@ service cloud.firestore {
         && (p.priceCurrency == null || p.priceCurrency in ['UZS', 'USD', 'EUR'])
         && (p.priceAmount == null || p.priceCurrency != null)
         && p.imageUrl is string && p.imageUrl.size() <= 2048
-        && p.imageUrl.matches('(/[^/].*|https://[^/@\\s]+/.*)')
-        && p.gemstones is list && p.gemstones.size() <= 20
+        && p.imageUrl.matches('(/[^/].*|https://[^/@\\s]+(/.*)?)')
+        && !p.imageUrl.matches('.*\\\\.*')
+        && !p.imageUrl.matches('.*[\\x00-\\x1f\\x7f].*')
+        && validStones(p.gemstones)
         && p.availability in ['unknown', 'in_stock', 'out_of_stock']
         && p.published is bool
         && p.sortOrder is int && p.sortOrder >= 0 && p.sortOrder <= 1000000

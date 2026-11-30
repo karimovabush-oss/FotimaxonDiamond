@@ -2,3 +2,4 @@
 - [Статус материалов каталога](catalog-content-status.md) — Владелец пока оставил товары демонстрационными; новые подборки не означают подтверждение ассортимента.
 - [Firebase-архитектура](firebase-architecture.md) — Spark Auth/Firestore вместо Render API/PostgreSQL; админка на том же сайте, без платной инфраструктуры.
 - [Firebase SDK в тестах](firebase-sdk-testing.md) — compat-регистрация требует одного app singleton, а не только совместимого peer major.
+- [Границы Firestore Rules](firestore-rule-validation.md) — проверять допустимый максимум данных: лимит выражений может отклонять корректные записи.
