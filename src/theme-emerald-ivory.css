@@ -586,6 +586,31 @@ body { font-family: "DM Sans", sans-serif; }
 .map-provider-link > span { display:flex; align-items:center; gap:11px; }
 .map-provider-mark { width:27px; height:27px; display:grid; place-items:center; color:#c5a66c; border:1px solid rgba(169,137,88,.38); border-radius:50%; font:500 10px "DM Sans",sans-serif; }
 
+/* Keep the admin masthead legible on ivory, including its scrolled/mobile states. */
+.page-admin .site-header,
+.page-admin .site-header.header-scrolled {
+  color:#f7f1e6;
+  background:#09231d;
+  border-bottom-color:rgba(244,240,231,.25);
+}
+.page-admin .site-header .brand-subtitle { color:var(--gold-light); }
+.page-admin .site-header .mobile-menu-button,
+.page-admin .site-header .header-appointment { color:inherit; }
+.page-admin .site-header .language-switcher { border-color:rgba(244,240,231,.45); }
+.page-admin .site-header .language-switcher button { color:#f7f1e6; }
+.page-admin .site-header .language-switcher button.language-active,
+.page-admin .site-header .language-switcher button:hover {
+  color:#09231d;
+  background:var(--gold-light);
+}
+.page-admin .site-header .desktop-nav a:hover,
+.page-admin .site-header .header-appointment:hover { color:var(--gold-light); }
+.page-admin .site-header :where(a,button):focus-visible { outline-color:var(--gold-light); }
+.page-admin .admin-page { padding-top:138px; }
+@media (max-width:700px) {
+  .page-admin .admin-page { padding-top:108px; }
+}
+
 .admin-page { min-height:70vh; max-width:1200px; margin:0 auto; padding:76px clamp(22px,5vw,76px) 110px; }
 .admin-page-heading { margin-bottom:34px; }
 .admin-eyebrow { color:var(--gold); font-size:9px; font-weight:600; letter-spacing:.22em; }
