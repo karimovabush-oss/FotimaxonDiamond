@@ -55,6 +55,7 @@ function App() {
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
       document.documentElement.style.setProperty("--scroll-progress", String(Math.min(window.scrollY / 1000, 1)));
+      document.documentElement.style.setProperty("--hero-shift", `${Math.min(window.scrollY, 1000) * 0.034}px`);
     };
     const onPointerMove = (event) => {
       document.documentElement.style.setProperty("--pointer-x", `${event.clientX}px`);
