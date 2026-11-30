@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 
 const photos = {
-  hero: "https://images.pexels.com/photos/32988525/pexels-photo-32988525.jpeg?auto=compress&cs=tinysrgb&w=2400",
+  hero: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&crop=center&w=1600&h=1300&q=95",
   ring: "/images/dubai-ring.webp",
   necklace: "https://images.pexels.com/photos/32988525/pexels-photo-32988525.jpeg?auto=compress&cs=tinysrgb&w=1800",
   earrings: "/images/dubai-earrings-v3.webp",
@@ -497,13 +497,7 @@ function App() {
       {page === "home" && (
         <main>
           <section className="hero">
-            <div className="hero-image" />
-            <div className="hero-shade" />
-            <div className="hero-sparkles" aria-hidden="true">
-              {Array.from({ length: 26 }, (_, index) => <span key={index} style={{ left: ((index * 37 + 9) % 100) + "%", top: ((index * 61 + 7) % 100) + "%", animationDelay: ((index % 8) * -0.55) + "s", animationDuration: (3.2 + (index % 5) * 0.7) + "s" }} />)}
-            </div>
-            <div className="hero-orbit hero-orbit-one" aria-hidden="true" />
-            <div className="hero-orbit hero-orbit-two" aria-hidden="true" />
+            <img className="hero-image" src={photos.hero} alt="" aria-hidden="true" fetchPriority="high" decoding="async" />
             <div className="hero-content page-gutter">
               <SectionEyebrow>{t.heroEyebrow}</SectionEyebrow>
               <h1>{t.heroTitle}<br /><em>{t.heroTitleEm}</em></h1>
@@ -513,9 +507,7 @@ function App() {
                 <a href="#/about" onClick={(e) => { e.preventDefault(); goTo("about"); }} className="text-link-light">{t.heroAbout} <ArrowRight size={15} /></a>
               </div>
             </div>
-            <div className="hero-side-note"><span>01 / 04</span><i />DUBAI DIAMOND</div>
             <a className="hero-scroll" href="#collections" onClick={(e) => { e.preventDefault(); goToHomeSection("collections"); }}><span>{t.scroll}</span><ArrowDown size={14} /></a>
-            <div className="hero-seal"><span>F</span><small>FD</small></div>
           </section>
 
           <section className="intro-strip">
