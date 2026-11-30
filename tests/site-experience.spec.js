@@ -166,6 +166,43 @@ test("mobile navigation and language controls preserve contacts", async ({ page 
   await expect(page.locator("a[href='https://www.instagram.com/_fotimaxon_zuxraxon_/']")).toBeVisible();
 });
 
+test("luxury motion supports desktop, touch and reduced-motion users", async ({ page, browser }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#/");
+  await expect(page.locator(".hero-image")).toHaveCSS("animation-name", "heroImageIn");
+
+  await page.goto("/#/catalog");
+  const card = page.locator(".catalog-product-card").first();
+  const viewAction = card.locator(".product-view");
+  await expect(viewAction).toHaveCSS("opacity", "0");
+  await card.hover();
+  await expect(viewAction).toHaveCSS("opacity", "1");
+  await expect(card.locator(".product-image-button img")).not.toHaveCSS("transform", "none");
+  await card.locator(".product-image-button").click();
+  await expect(page.locator(".product-modal")).toHaveCSS("animation-name", "modalPanelIn");
+  await page.keyboard.press("Escape");
+
+  const touchContext = await browser.newContext({
+    isMobile: true,
+    hasTouch: true,
+    viewport: { width: 390, height: 844 }
+  });
+  const touchPage = await touchContext.newPage();
+  await touchPage.goto("http://127.0.0.1:4173/#/catalog");
+  expect(await touchPage.evaluate(() => matchMedia("(hover: none)").matches)).toBe(true);
+  await expect(touchPage.locator(".catalog-product-card .product-view").first()).toHaveCSS("opacity", "1");
+  await touchContext.close();
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#/catalog");
+  await expect(page.locator(".standalone-page")).toHaveCSS("animation-name", "none");
+  await expect(page.locator(".catalog-product-card").first()).toHaveCSS("opacity", "1");
+  await page.goto("/#/");
+  await expect(page.locator(".hero-image")).toHaveCSS("opacity", "1");
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("auto");
+});
+
 test("hero preserves image proportions and reduced-motion visibility", async ({ page }) => {
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });

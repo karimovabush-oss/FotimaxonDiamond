@@ -434,10 +434,18 @@ function App() {
   }, [activeCategory, selectedBrands, selectedStones, searchQuery, sortBy, language]);
 
   useEffect(() => {
-    if (!("IntersectionObserver" in window)) return undefined;
     const nodes = document.querySelectorAll(
-      ".section-heading, .collection-card, .product-card, .story-copy, .promise-item, .contact-inner, .contact-card, .contacts-intro"
+      ".intro-strip, .section-heading, .collection-card, .product-card, .story-visual, .story-copy, .promise-heading, .promise-item, .contact-inner, .contact-card, .contacts-intro, .page-heading, .catalog-demo-banner, .catalog-assurance, .catalog-toolbar, .catalog-sidebar, .catalog-result-count, .catalog-empty"
     );
+    const revealImmediately = () => {
+      nodes.forEach((node) => {
+        node.classList.add("reveal-on-scroll", "is-visible");
+      });
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      revealImmediately();
+      return undefined;
+    }
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -447,11 +455,12 @@ function App() {
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
     nodes.forEach((node) => {
+      if (node.classList.contains("is-visible")) return;
       node.classList.add("reveal-on-scroll");
       observer.observe(node);
     });
     return () => observer.disconnect();
-  }, [page, filteredProducts.length]);
+  }, [page, filteredProducts]);
 
   const toggleFilter = (value, setter) => {
     setter((current) => current.includes(value) ? current.filter((item) => item !== value) : [...current, value]);
@@ -489,8 +498,12 @@ function App() {
   const countByType = (type) => products.filter((item) => item.type === type).length;
   const countByStone = (stone) => products.filter((item) => item.stones.includes(stone)).length;
 
-  const renderProductCard = (item) => (
-    <article className="product-card catalog-product-card" key={item.id}>
+  const renderProductCard = (item, index) => (
+    <article
+      className="product-card catalog-product-card"
+      key={item.id}
+      style={{ "--reveal-delay": `${Math.min(index * 65, 260)}ms` }}
+    >
       <button className="product-image-button" onClick={() => setSelectedProduct(item)} aria-label={t.details + ": " + item.name}>
         <img src={item.image} alt={item.name} loading="lazy" />
         <span className="product-label">{item.brand}</span>
@@ -591,8 +604,14 @@ function App() {
                 { name: t.editorialGroups[1], image: photos.bracelet, count: "02", note: typeLabel("Bracelets"), type: "Bracelets" },
                 { name: t.editorialGroups[2], image: photos.earrings, count: "03", note: typeLabel("Earrings"), type: "Earrings" },
                 { name: t.editorialGroups[3], image: photos.necklace, count: "04", note: typeLabel("Necklaces"), type: "Necklaces" }
-              ].map((item) => (
-                <a className="collection-card" href="#/catalog" key={item.type} onClick={(e) => { e.preventDefault(); setActiveCategory(item.type); goTo("catalog"); }}>
+              ].map((item, index) => (
+                <a
+                  className="collection-card"
+                  href="#/catalog"
+                  key={item.type}
+                  style={{ "--reveal-delay": `${index * 65}ms` }}
+                  onClick={(e) => { e.preventDefault(); setActiveCategory(item.type); goTo("catalog"); }}
+                >
                   <div className="collection-image-wrap"><img src={item.image} alt={item.name} loading="lazy" /></div>
                   <div className="collection-meta"><div><span className="editorial-index">{item.count} / DEMONSTRATION</span><h3>{item.name}</h3><span>{item.note}</span></div><span className="collection-arrow"><ArrowUpRight size={19} /></span></div>
                 </a>
@@ -617,7 +636,7 @@ function App() {
             <div className="promise-heading"><SectionEyebrow>{t.promiseEyebrow}</SectionEyebrow><h2>{t.promiseTitle} <em>{t.promiseTitleEm}</em></h2></div>
             <div className="promise-grid">
               {t.promises.map((item, index) => (
-                <div className="promise-item" key={item[0]}><span className="promise-index">0{index + 1}</span><div className="promise-icon">{index === 0 ? <Diamond size={22} strokeWidth={1.2} /> : index === 1 ? <Sparkles size={22} strokeWidth={1.2} /> : <Heart size={22} strokeWidth={1.2} />}</div><h3>{item[0]}</h3><p>{item[1]}</p></div>
+                <div className="promise-item" key={item[0]} style={{ "--reveal-delay": `${index * 75}ms` }}><span className="promise-index">0{index + 1}</span><div className="promise-icon">{index === 0 ? <Diamond size={22} strokeWidth={1.2} /> : index === 1 ? <Sparkles size={22} strokeWidth={1.2} /> : <Heart size={22} strokeWidth={1.2} />}</div><h3>{item[0]}</h3><p>{item[1]}</p></div>
               ))}
             </div>
           </section>
