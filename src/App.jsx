@@ -439,7 +439,7 @@ function App() {
   );
 
   return (
-    <div className="site-shell" id="top">
+    <div className={"site-shell page-" + page} id="top">
       <div className="topline">
         <span>{t.topLine}</span>
         <span className="topline-center"><Sparkles size={11} /> {t.city}</span>
