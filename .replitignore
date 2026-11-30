@@ -1,2 +1,3 @@
 /artifacts/
+/generated-artifacts/
 /pnpm-lock.yaml

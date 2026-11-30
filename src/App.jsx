@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Diamond,
   Gem, Heart, Instagram, Menu, Search, Send, SlidersHorizontal, Sparkles,
@@ -107,9 +107,10 @@ const i18n = {
   ru: {
     navHome: "Главная", navCatalog: "Каталог", navAbout: "О компании", navContacts: "Контакты",
     appointment: "Консультация", topLine: "ЮВЕЛИРНОЕ ИСКУССТВО В ДЕТАЛЯХ", city: "ТАШКЕНТ",
-    heroEyebrow: "DUBAI DIAMOND COLLECTION", heroTitle: "Роскошь Дубая.", heroTitleEm: "Бриллиантовый свет.",
-    heroCopy: "Выразительные силуэты, сияние камней и драгоценная эстетика восточной роскоши — в коллекции Fotimaxon Diamond.",
-    heroButton: "Открыть каталог", heroAbout: "О ювелирном доме", scroll: "ПРОКРУТИТЬ",
+    heroEyebrow: "ЮВЕЛИРНЫЙ ДОМ · ТАШКЕНТ", heroTitle: "Искусство совершенства.", heroTitleEm: "Вечность в каждом бриллианте.",
+    heroCopy: "Откройте мир исключительных ювелирных украшений, где каждая деталь создана для тех, кто ценит истинную роскошь.",
+    heroButton: "ОТКРЫТЬ КАТАЛОГ", heroAbout: "О ЮВЕЛИРНОМ ДОМЕ", scroll: "ПРОКРУТИТЬ",
+    editorialGroups: ["Бриллиантовая коллекция", "Dubai Diamond Collection", "Эксклюзивные украшения", "Signature Pieces"],
     intro: "Dubai Diamond —", introEm: "искусство сиять ярче.",
     collectionEyebrow: "THE DUBAI DIAMOND EDIT", collectionTitle: "Коллекции", collectionTitleEm: "бриллиантового света",
     collectionCopy: "Выберите направление и откройте для себя мир Fotimaxon Diamond.",
@@ -158,9 +159,10 @@ const i18n = {
   en: {
     navHome: "Home", navCatalog: "Catalog", navAbout: "About", navContacts: "Contact",
     appointment: "Book a consultation", topLine: "THE ART OF FINE JEWELLERY", city: "TASHKENT",
-    heroEyebrow: "DUBAI DIAMOND COLLECTION", heroTitle: "Dubai luxury.", heroTitleEm: "A world of brilliance.",
-    heroCopy: "Expressive silhouettes, luminous stones and the precious aesthetic of Eastern luxury — discover Fotimaxon Diamond.",
-    heroButton: "Explore the catalog", heroAbout: "About the house", scroll: "SCROLL",
+    heroEyebrow: "JEWELLERY HOUSE · TASHKENT", heroTitle: "The art of perfection.", heroTitleEm: "Eternity in every diamond.",
+    heroCopy: "Discover exceptional jewellery, where every detail is made for those who recognize true luxury.",
+    heroButton: "EXPLORE THE CATALOG", heroAbout: "ABOUT THE HOUSE", scroll: "SCROLL",
+    editorialGroups: ["Diamond Collection", "Dubai Diamond Collection", "Exclusive Jewelry", "Signature Pieces"],
     intro: "Dubai Diamond —", introEm: "the art of shining brighter.",
     collectionEyebrow: "THE DUBAI DIAMOND EDIT", collectionTitle: "Collections of", collectionTitleEm: "brilliant light",
     collectionCopy: "Choose a category and discover the world of Fotimaxon Diamond.",
@@ -209,9 +211,10 @@ const i18n = {
   uz: {
     navHome: "Bosh sahifa", navCatalog: "Katalog", navAbout: "Kompaniya haqida", navContacts: "Aloqa",
     appointment: "Maslahat olish", topLine: "ZARGARLIK SAN’ATI — HAR BIR DETALDA", city: "TOSHKENT",
-    heroEyebrow: "DUBAI DIAMOND COLLECTION", heroTitle: "Dubay hashamati.", heroTitleEm: "Brilliantlar jilosi.",
-    heroCopy: "Nafis shakllar, yarqiroq toshlar va Sharq hashamatining betakror estetikasi — Fotimaxon Diamond olamiga xush kelibsiz.",
-    heroButton: "Katalogni ko‘rish", heroAbout: "Zargarlik uyi haqida", scroll: "PASTGA",
+    heroEyebrow: "ZARGARLIK UYI · TOSHKENT", heroTitle: "Mukammallik san’ati.", heroTitleEm: "Har bir brilliantda abadiyat.",
+    heroCopy: "Har bir detali haqiqiy hashamatni qadrlaydiganlar uchun yaratilgan betakror zargarlik buyumlari olamini kashf eting.",
+    heroButton: "KATALOGNI OCHISH", heroAbout: "ZARGARLIK UYI HAQIDA", scroll: "PASTGA",
+    editorialGroups: ["Brilliantlar kolleksiyasi", "Dubai Diamond Collection", "Eksklyuziv taqinchoqlar", "Signature Pieces"],
     intro: "Dubai Diamond —", introEm: "yanada yorqin porlash san’ati.",
     collectionEyebrow: "THE DUBAI DIAMOND EDIT", collectionTitle: "Brilliant", collectionTitleEm: "jilosidagi kolleksiyalar",
     collectionCopy: "Yo‘nalishni tanlang va Fotimaxon Diamond olamini kashf eting.",
@@ -329,7 +332,9 @@ function App() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [favorites, setFavorites] = useState([]);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const overlayRef = useRef(null);
   const t = i18n[language];
 
   useEffect(() => {
@@ -365,6 +370,38 @@ function App() {
     return () => { document.body.style.overflow = ""; };
   }, [selectedProduct, menuOpen]);
 
+  useEffect(() => {
+    if (!selectedProduct && !menuOpen) return undefined;
+    const previousFocus = document.activeElement;
+    const panel = overlayRef.current;
+    const focusables = () => [...(panel?.querySelectorAll('a[href], button:not([disabled]), input, select, summary, [tabindex="0"]') || [])]
+      .filter((element) => element.getClientRects().length);
+    focusables()[0]?.focus();
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setSelectedProduct(null);
+        setMenuOpen(false);
+      } else if (event.key === "Tab") {
+        const elements = focusables();
+        const first = elements[0];
+        const last = elements[elements.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault(); last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault(); first?.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      previousFocus?.focus();
+    };
+  }, [selectedProduct, menuOpen]);
+
+  const typeLabel = (type) => categoryKeys[type]?.[language] || type;
+  const stoneLabel = (stone) => gemstoneKeys[stone]?.[language] || stone;
+
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase(language === "uz" ? "uz" : language);
     const result = products.filter((item) => {
@@ -378,6 +415,26 @@ function App() {
     else if (sortBy === "brand") result.sort((a, b) => a.brand.localeCompare(b.brand));
     return result;
   }, [activeCategory, selectedBrands, selectedStones, searchQuery, sortBy, language]);
+
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return undefined;
+    const nodes = document.querySelectorAll(
+      ".section-heading, .collection-card, .product-card, .story-copy, .promise-item, .contact-inner, .contact-card, .contacts-intro"
+    );
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+    nodes.forEach((node) => {
+      node.classList.add("reveal-on-scroll");
+      observer.observe(node);
+    });
+    return () => observer.disconnect();
+  }, [page, filteredProducts.length]);
 
   const toggleFilter = (value, setter) => {
     setter((current) => current.includes(value) ? current.filter((item) => item !== value) : [...current, value]);
@@ -414,8 +471,6 @@ function App() {
   const countByBrand = (brand) => products.filter((item) => item.brand === brand).length;
   const countByType = (type) => products.filter((item) => item.type === type).length;
   const countByStone = (stone) => products.filter((item) => item.stones.includes(stone)).length;
-  const typeLabel = (type) => categoryKeys[type]?.[language] || type;
-  const stoneLabel = (stone) => gemstoneKeys[stone]?.[language] || stone;
 
   const renderProductCard = (item) => (
     <article className="product-card catalog-product-card" key={item.id}>
@@ -489,7 +544,7 @@ function App() {
       {page === "home" && (
         <main>
           <section className="hero">
-            <img className="hero-image" src={photos.hero} alt="" aria-hidden="true" fetchpriority="high" decoding="async" />
+            <img className="hero-image" src={photos.hero} alt="" aria-hidden="true" decoding="async" />
             <div className="hero-content page-gutter">
               <SectionEyebrow>{t.heroEyebrow}</SectionEyebrow>
               <h1>{t.heroTitle}<br /><em>{t.heroTitleEm}</em></h1>
@@ -515,17 +570,18 @@ function App() {
             </div>
             <div className="collection-grid">
               {[
-                { name: typeLabel("Rings"), image: photos.ring, count: "01", note: t.collectionNotes[0], type: "Rings" },
-                { name: typeLabel("Earrings"), image: photos.earrings, count: "02", note: t.collectionNotes[1], type: "Earrings" },
-                { name: typeLabel("Necklaces & chains"), image: photos.necklace, count: "03", note: t.collectionNotes[2], type: "Necklaces & chains" },
-                { name: typeLabel("Watches"), image: photos.watch, count: "04", note: t.collectionNotes[3], type: "Watches" }
+                { name: t.editorialGroups[0], image: photos.ring, count: "01", note: typeLabel("Rings"), type: "Rings" },
+                { name: t.editorialGroups[1], image: photos.bracelet, count: "02", note: typeLabel("Bracelets"), type: "Bracelets" },
+                { name: t.editorialGroups[2], image: photos.earrings, count: "03", note: typeLabel("Earrings"), type: "Earrings" },
+                { name: t.editorialGroups[3], image: photos.necklace, count: "04", note: typeLabel("Necklaces & chains"), type: "Necklaces & chains" }
               ].map((item) => (
                 <a className="collection-card" href="#/catalog" key={item.type} onClick={(e) => { e.preventDefault(); setActiveCategory(item.type); goTo("catalog"); }}>
-                  <div className="collection-image-wrap"><img src={item.image} alt={item.name} loading="lazy" /><span className="collection-number">{item.count}</span><span className="collection-arrow"><ArrowUpRight size={19} /></span></div>
-                  <div className="collection-meta"><div><h3>{item.name}</h3><span>{item.note}</span></div><span className="collection-count">01 — 04</span></div>
+                  <div className="collection-image-wrap"><img src={item.image} alt={item.name} loading="lazy" /></div>
+                  <div className="collection-meta"><div><span className="editorial-index">{item.count} / DEMONSTRATION</span><h3>{item.name}</h3><span>{item.note}</span></div><span className="collection-arrow"><ArrowUpRight size={19} /></span></div>
                 </a>
               ))}
             </div>
+            <p className="editorial-demo-note">{t.demo}</p>
           </section>
 
           <section className="story-section" id="about">
@@ -571,6 +627,7 @@ function App() {
             <p>{t.catalogIntro}</p>
           </section>
           <section className="section-pad catalog-content">
+            <p className="catalog-demo-banner">{t.demo}</p>
             <div className="catalog-assurance">
               <div><Gem size={18} /><span>{t.gold750}</span></div><i />
               <div><Diamond size={18} /><span>{t.diamondsEvery}</span></div><i />
@@ -581,8 +638,8 @@ function App() {
               <div className="catalog-sort"><span>{t.sortLabel}</span><select value={sortBy} onChange={(event) => setSortBy(event.target.value)} aria-label={t.sortLabel}><option value="newest">{t.sortNewest}</option><option value="name">{t.sortName}</option><option value="brand">{t.sortBrand}</option></select></div>
             </div>
             <div className="catalog-layout">
-              <aside className="catalog-sidebar" aria-label={t.filters}>
-                <div className="sidebar-heading"><SlidersHorizontal size={16} /><span>{t.filters}</span><button onClick={clearCatalogFilters}>{t.reset}</button></div>
+              <aside className={"catalog-sidebar " + (filtersOpen ? "filters-expanded" : "")} aria-label={t.filters}>
+                <div className="sidebar-heading"><SlidersHorizontal size={16} /><span>{t.filters}</span><button className="mobile-filters-toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)} aria-label={t.filters}><ChevronDown size={18} /></button><button onClick={clearCatalogFilters}>{t.reset}</button></div>
                 <details className="filter-group" open>
                   <summary>{t.brand}<ChevronDown size={15} /></summary>
                   <div className="filter-options">
@@ -678,7 +735,7 @@ function App() {
 
       {menuOpen && (
         <div className="mobile-menu-overlay" role="dialog" aria-modal="true" aria-label="Mobile navigation">
-          <div className="mobile-menu-panel">
+          <div className="mobile-menu-panel" ref={menuOpen ? overlayRef : undefined}>
             <div className="mobile-menu-head"><BrandMark light /><button className="icon-button" onClick={() => setMenuOpen(false)} aria-label={t.close}><X /></button></div>
             <nav>
               {[
@@ -694,13 +751,14 @@ function App() {
 
       {selectedProduct && (
         <div className="modal-backdrop" role="presentation" onClick={() => setSelectedProduct(null)}>
-          <div className="product-modal" role="dialog" aria-modal="true" aria-label={selectedProduct.name} onClick={(event) => event.stopPropagation()}>
+          <div className="product-modal" ref={overlayRef} role="dialog" aria-modal="true" aria-label={selectedProduct.name} onClick={(event) => event.stopPropagation()}>
             <button className="modal-close icon-button" onClick={() => setSelectedProduct(null)} aria-label={t.close}><X size={20} /></button>
             <div className="modal-image"><img src={selectedProduct.image} alt={selectedProduct.name} /></div>
             <div className="modal-copy">
               <SectionEyebrow>{selectedProduct.brand} · {typeLabel(selectedProduct.type)}</SectionEyebrow>
               <h2>{selectedProduct.name}</h2>
               <p>{selectedProduct.desc[language]}</p>
+              <p className="modal-demo-note">{t.demo}</p>
               <div className="modal-product-specs"><span><Gem size={15} /> {t.modalGold}</span><span><Diamond size={15} /> {t.diamondSpec}</span><span><Sparkles size={15} /> {selectedProduct.stones.map(stoneLabel).join(", ")}</span></div>
               <div className="modal-divider" />
               <span className="modal-price">{t.noPrice}</span>
