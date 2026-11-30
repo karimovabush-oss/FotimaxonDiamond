@@ -1,0 +1,1 @@
+- [Порядок публикации Fotimaxon](publishing-workflow.md) — Replit используется для разработки; production остаётся на Render, push в GitHub требует отдельного разрешения.
