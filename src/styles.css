@@ -34,11 +34,14 @@ img { display: block; width: 100%; }
 .desktop-nav a:hover, .header-appointment:hover { color: var(--gold-light); }
 .desktop-nav-right { justify-content: flex-end; }
 .desktop-nav a:last-child { display: flex; gap: 5px; align-items: center; }
-.brand-mark { display: inline-flex; align-items: center; gap: 10px; color: #fff; }
-.brand-symbol { width: 34px; height: 38px; display: grid; place-items: center; color: var(--gold); }
-.brand-wording { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.brand-mark { display: inline-flex; align-items: center; gap: 11px; color: #fff; }
+.brand-symbol { flex: 0 0 58px; width: 58px; height: 58px; display: block; overflow: hidden; border: 1px solid rgba(227,204,160,.62); border-radius: 50%; background: #08271d; box-shadow: 0 0 24px rgba(201,170,112,.16); }
+.brand-symbol img { width: 100%; height: 100%; object-fit: cover; }
+.brand-wording { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
 .brand-name { font-family: "Playfair Display", serif; font-size: 15px; letter-spacing: .18em; line-height: 1; }
 .brand-subtitle { font-size: 7px; letter-spacing: .34em; color: var(--gold-light); }
+.footer-brand-logo-link { display: inline-flex; width: min(190px, 100%); align-items: center; overflow: hidden; border: 1px solid rgba(227,204,160,.18); box-shadow: 0 10px 35px rgba(0,0,0,.16); }
+.footer-brand-logo { width: 100%; height: auto; object-fit: contain; }
 .header-appointment { position: absolute; right: 7.2vw; top: calc(100% + 20px); display: flex; gap: 7px; align-items: center; border-bottom: 1px solid rgba(227,204,160,.65); padding-bottom: 7px; font-size: 9px; letter-spacing: .13em; text-transform: uppercase; }
 .header-scrolled .header-appointment { display: none; }
 .mobile-menu-button { display: none !important; }
@@ -204,8 +207,8 @@ img { display: block; width: 100%; }
   .header-scrolled { top: 0; height: 67px; }
   .desktop-nav, .header-appointment { display: none !important; }
   .mobile-menu-button { display: grid !important; position: absolute; left: 19px; }
-  .brand-symbol { width: 29px; }
-  .brand-name { font-size: 13px; }
+  .brand-symbol { flex-basis: 48px; width: 48px; height: 48px; }
+  .brand-name { font-size: 12px; }
   .brand-subtitle { font-size: 6px; }
   .hero { min-height: 700px; height: calc(100svh - 28px); max-height: 850px; }
   .hero-image { background-position: 60% center; }
