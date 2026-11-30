@@ -6,9 +6,11 @@ const categories = [
 ];
 
 const imageUrl = z.string().trim().min(1).max(2048).refine((value) => {
+  if (/[\\\u0000-\u001f\u007f]/.test(value)) return false;
   if (value.startsWith("/") && !value.startsWith("//")) return true;
   try {
-    return new URL(value).protocol === "https:";
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" && !parsed.username && !parsed.password;
   } catch {
     return false;
   }

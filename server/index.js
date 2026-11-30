@@ -18,6 +18,9 @@ const demoAllowed = !production && process.env.ALLOW_DEMO_CATALOG === "true";
 const pool = process.env.DATABASE_URL && !testMemory
   ? new Pool({ connectionString: process.env.DATABASE_URL, max: 5, idleTimeoutMillis: 30_000 })
   : null;
+pool?.on("error", (error) => {
+  console.error(`Database pool error (${error.code || "connection error"}).`);
+});
 const PgSessionStore = connectPgSimple(session);
 let dbReady = false;
 let memoryProducts = demoProducts.map((item) => ({
@@ -93,6 +96,10 @@ const cors = (req, res, next) => {
   return next();
 };
 app.use("/api", cors);
+app.use("/api", (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
+});
 
 const sessionStore = testMemory
   ? new session.MemoryStore()
@@ -227,7 +234,8 @@ app.get("/api/products", async (_req, res, next) => {
   try {
     if (testMemory) {
       const visible = memoryProducts.filter((item) =>
-        (item.isDemo && demoAllowed) || (item.published && item.availability === "in_stock" && !item.isDemo)
+        (item.isDemo && demoAllowed && item.published && item.availability !== "out_of_stock")
+        || (item.published && item.availability === "in_stock" && !item.isDemo)
       );
       return res.json({ products: visible });
     }
@@ -238,7 +246,8 @@ app.get("/api/products", async (_req, res, next) => {
     const result = demoAllowed
       ? await pool.query(
         `SELECT * FROM products
-         WHERE (is_demo = true) OR (is_demo = false AND is_published = true AND availability_status = 'in_stock')
+         WHERE (is_demo = true AND is_published = true AND availability_status <> 'out_of_stock')
+            OR (is_demo = false AND is_published = true AND availability_status = 'in_stock')
          ORDER BY id`
       )
       : await pool.query(
@@ -263,6 +272,9 @@ app.post("/api/admin/login", loginLimiter, requireTrustedMutationOrigin, async (
   if (!adminConfigured()) return res.status(503).json({ code: "ADMIN_NOT_CONFIGURED" });
   const username = typeof req.body?.username === "string" ? req.body.username.trim() : "";
   const password = typeof req.body?.password === "string" ? req.body.password : "";
+  if (username.length > 200 || password.length > 4096) {
+    return res.status(401).json({ code: "INVALID_CREDENTIALS" });
+  }
   try {
     const usernameMatches = safeStringEqual(username, adminUsername);
     const passwordMatches = await verifyAdminPassword(password, adminPasswordHash);
@@ -368,7 +380,7 @@ app.patch("/api/admin/products/:id", requireAdmin, requireTrustedMutationOrigin,
       const product = {
         id,
         ...item,
-        isDemo: false,
+        isDemo: before.isDemo,
         createdAt: before.createdAt,
         updatedAt: new Date().toISOString()
       };
@@ -391,7 +403,7 @@ app.patch("/api/admin/products/:id", requireAdmin, requireTrustedMutationOrigin,
           name_ru=$2,name_en=$3,name_uz=$4,brand=$5,category=$6,sku=$7,
           price_amount=$8,price_currency=$9,description_ru=$10,description_en=$11,
           description_uz=$12,image_url=$13,gemstones=$14,availability_status=$15,
-          is_published=$16,is_demo=false,updated_at=now()
+          is_published=$16,updated_at=now()
          WHERE id=$1 RETURNING *`,
         [
           id, item.names.ru, item.names.en, item.names.uz, item.brand, item.category, item.sku,
@@ -420,16 +432,20 @@ app.patch("/api/admin/products/:id", requireAdmin, requireTrustedMutationOrigin,
 
 app.use("/api", (_req, res) => res.status(404).json({ code: "API_ROUTE_NOT_FOUND" }));
 app.use((error, _req, res, _next) => {
+  if (error.type === "entity.parse.failed") return res.status(400).json({ code: "INVALID_JSON" });
+  if (error.type === "entity.too.large") return res.status(413).json({ code: "REQUEST_TOO_LARGE" });
   console.error(`API request failed (${error.code || "internal error"}).`);
   res.status(500).json({ code: "INTERNAL_ERROR" });
 });
 
-const server = app.listen(port, "0.0.0.0", () => {
+// Bind development/test processes to loopback; production uses Render's network interface.
+const server = app.listen(port, production ? "0.0.0.0" : "127.0.0.1", () => {
   console.log(`API listening on port ${port}; database ${dbReady ? "ready" : "not configured"}; admin ${adminConfigured() ? "configured" : "not configured"}.`);
 });
 
 async function shutdown() {
   server.close();
+  if (!testMemory && sessionStore) sessionStore.close();
   if (pool) await pool.end();
 }
 process.on("SIGTERM", shutdown);

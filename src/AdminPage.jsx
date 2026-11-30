@@ -242,11 +242,11 @@ export default function AdminPage({ language, categories, typeLabel }) {
   async function logout() {
     setBusy(true);
     try {
-      await apiFetch("/api/admin/logout", {
+      await readJson(await apiFetch("/api/admin/logout", {
         method: "POST",
         headers: { "X-CSRF-Token": csrfToken },
         body: "{}"
-      });
+      }));
       setProducts([]);
       setStatus({ configured: true, authenticated: false });
       setCsrfToken("");
@@ -307,13 +307,13 @@ export default function AdminPage({ language, categories, typeLabel }) {
               </div>
               <div className="admin-form-grid">
                 {["ru", "en", "uz"].map((lang) => (
-                  <label key={`name-${lang}`}>{t[`name${lang.toUpperCase()}`]}
+                  <label key={`name-${lang}`}>{t[`name${lang[0].toUpperCase()}${lang.slice(1)}`]}
                     <input value={form.names[lang]} onChange={(event) => updateLocalized("names", lang, event.target.value)} required maxLength={160} />
                   </label>
                 ))}
                 <label>{t.brand}<input value={form.brand} onChange={(event) => updateField("brand", event.target.value)} required maxLength={100} /></label>
                 <label>{t.category}
-                  <select value={form.category} onChange={(event) => updateField("category", event.target.value)} required>
+                  <select aria-label={t.category} value={form.category} onChange={(event) => updateField("category", event.target.value)} required>
                     <option value="">{t.chooseCategory}</option>
                     {categories.map((category) => <option value={category} key={category}>{typeLabel(category)}</option>)}
                   </select>
@@ -321,19 +321,19 @@ export default function AdminPage({ language, categories, typeLabel }) {
                 <label>{t.sku}<input value={form.sku} onChange={(event) => updateField("sku", event.target.value)} maxLength={100} /></label>
                 <label>{t.price}<input type="number" min="0" step="0.01" value={form.priceAmount} onChange={(event) => updateField("priceAmount", event.target.value)} /></label>
                 <label>{t.currency}
-                  <select value={form.priceCurrency} onChange={(event) => updateField("priceCurrency", event.target.value)}>
+                  <select aria-label={t.currency} value={form.priceCurrency} onChange={(event) => updateField("priceCurrency", event.target.value)}>
                     <option value="">{t.noCurrency}</option><option value="UZS">UZS</option><option value="USD">USD</option><option value="EUR">EUR</option>
                   </select>
                 </label>
                 <label className="admin-form-wide">{t.image}<input value={form.imageUrl} onChange={(event) => updateField("imageUrl", event.target.value)} required placeholder="/images/product.webp or https://…" /></label>
                 <label className="admin-form-wide">{t.gemstones}<input value={form.gemstonesText} onChange={(event) => updateField("gemstonesText", event.target.value)} /></label>
                 {["ru", "en", "uz"].map((lang) => (
-                  <label className="admin-form-wide" key={`description-${lang}`}>{t[`description${lang.toUpperCase()}`]}
+                  <label className="admin-form-wide" key={`description-${lang}`}>{t[`description${lang[0].toUpperCase()}${lang.slice(1)}`]}
                     <textarea rows={3} value={form.descriptions[lang]} onChange={(event) => updateLocalized("descriptions", lang, event.target.value)} maxLength={4000} />
                   </label>
                 ))}
                 <label>{t.availability}
-                  <select value={form.availability} onChange={(event) => updateField("availability", event.target.value)}>
+                  <select aria-label={t.availability} value={form.availability} onChange={(event) => updateField("availability", event.target.value)}>
                     <option value="unknown">{t.unknown}</option><option value="in_stock">{t.inStock}</option><option value="out_of_stock">{t.outOfStock}</option>
                   </select>
                 </label>

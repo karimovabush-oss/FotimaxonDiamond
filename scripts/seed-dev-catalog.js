@@ -36,7 +36,7 @@ try {
   console.log("Inserted missing development demo catalog records without overwriting existing rows.");
 } catch (error) {
   await client.query("ROLLBACK");
-  console.error(`Development seed failed: ${error.message}`);
+  console.error(`Development seed failed (${error.code || "database error"}).`);
   process.exitCode = 1;
 } finally {
   client.release();

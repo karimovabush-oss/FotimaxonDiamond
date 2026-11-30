@@ -47,7 +47,7 @@ try {
     }
   }
 } catch (error) {
-  console.error(`Migration failed: ${error.message}`);
+  console.error(`Migration failed (${error.code || "database error"}). No connection details are logged.`);
   process.exitCode = 1;
 } finally {
   await pool.end();

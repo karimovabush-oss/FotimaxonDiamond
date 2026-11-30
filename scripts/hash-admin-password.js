@@ -1,4 +1,4 @@
-import { createInterface, emitKeypressEvents } from "node:readline";
+import { emitKeypressEvents } from "node:readline";
 import { hashAdminPassword } from "../server/auth/password.js";
 
 if (!process.stdin.isTTY || !process.stdout.isTTY) {
@@ -6,16 +6,15 @@ if (!process.stdin.isTTY || !process.stdout.isTTY) {
   process.exit(1);
 }
 
-const input = createInterface({ input: process.stdin, output: process.stdout });
 const stdin = process.stdin;
 let password = "";
 let finished = false;
-emitKeypressEvents(stdin, input);
+emitKeypressEvents(stdin);
 
 function cleanUp() {
   stdin.setRawMode(false);
   stdin.pause();
-  input.close();
+  stdin.removeListener("keypress", onKeypress);
 }
 
 function onKeypress(_character, key = {}) {

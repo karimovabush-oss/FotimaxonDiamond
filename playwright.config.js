@@ -1,12 +1,15 @@
 import { existsSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
 import { randomBytes, scryptSync } from "node:crypto";
-import { testAdminPassword, testAdminUsername } from "./tests/test-admin-fixture.js";
 
 const replitChromium = "/repl/tools/bin/chromium";
 const executablePath =
   process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ||
   (existsSync(replitChromium) ? replitChromium : undefined);
+const testAdminUsername = process.env.PLAYWRIGHT_ADMIN_USERNAME || `test-${randomBytes(8).toString("hex")}`;
+const testAdminPassword = process.env.PLAYWRIGHT_ADMIN_PASSWORD || randomBytes(24).toString("base64url");
+process.env.PLAYWRIGHT_ADMIN_USERNAME = testAdminUsername;
+process.env.PLAYWRIGHT_ADMIN_PASSWORD = testAdminPassword;
 const testAdminSalt = randomBytes(16).toString("hex");
 const testAdminDerivedKey = scryptSync(testAdminPassword, Buffer.from(testAdminSalt, "hex"), 32, {
   N: 16_384, r: 8, p: 1, maxmem: 64 * 1024 * 1024
@@ -35,7 +38,7 @@ export default defineConfig({
       ADMIN_PASSWORD_HASH: `scrypt$16384$8$1$${testAdminSalt}$${testAdminDerivedKey}`,
       SESSION_SECRET: randomBytes(32).toString("hex")
     },
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 30_000
   }
 });

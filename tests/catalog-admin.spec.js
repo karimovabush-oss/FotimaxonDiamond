@@ -2,7 +2,8 @@ import { expect, test, request } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { randomBytes, scryptSync } from "node:crypto";
 import net from "node:net";
-import { testAdminPassword, testAdminUsername } from "./test-admin-fixture.js";
+const testAdminUsername = process.env.PLAYWRIGHT_ADMIN_USERNAME;
+const testAdminPassword = process.env.PLAYWRIGHT_ADMIN_PASSWORD;
 
 async function reservePort() {
   const listener = net.createServer();
@@ -136,16 +137,35 @@ test("admin route shows the protected login and existing catalog", async ({ page
   await expect(page.getByLabel("Название — UZ")).toBeVisible();
   await expect(page.getByLabel("Наличие")).toBeVisible();
   await expect(page.getByLabel(/Публикация/)).toBeVisible();
+  await page.getByLabel("Название — RU").fill("UI test — draft");
+  await page.getByLabel("Название — EN").fill("UI test — draft");
+  await page.getByLabel("Название — UZ").fill("UI test — draft");
+  await page.getByLabel("Бренд", { exact: true }).fill("Test fixture");
+  await page.getByLabel("Категория", { exact: true }).selectOption("Chains");
+  await page.getByLabel("URL фотографии").fill("/images/dubai-ring.webp");
+  await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Изменения сохранены.");
+  const created = page.locator(".admin-product-row").filter({ hasText: "UI test — draft" });
+  await expect(created).toContainText("Скрыто");
+  await created.getByRole("button", { name: "Редактировать" }).click();
+  await page.getByLabel("Наличие", { exact: true }).selectOption("out_of_stock");
+  await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await expect(created).toContainText("Нет в наличии");
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "Выйти", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Вход администратора" })).toBeVisible();
 });
 
 test("admin API requires a session and CSRF token before accepting changes", async () => {
   const api = await request.newContext({ baseURL: "http://127.0.0.1:4173" });
   try {
     expect((await api.get("/api/admin/products")).status()).toBe(401);
-    console.log("Admin status:", await (await api.get("/api/admin/status")).text());
-    const login = await api.post("/api/admin/login", { data: { username: testUsername, password: testPassword } });
-    console.log("Admin login:", login.status(), await login.text());
+    const login = await api.post("/api/admin/login", { data: { username: testAdminUsername, password: testAdminPassword } });
     expect(login.status()).toBe(200);
+    const sessionCookie = (await api.storageState()).cookies.find((cookie) => cookie.name === "fd_admin_session");
+    expect(sessionCookie.httpOnly).toBe(true);
+    expect(sessionCookie.sameSite).toBe("Lax");
 
     const product = {
       names: { ru: "Isolated test product", en: "Isolated test product", uz: "Isolated test product" },
@@ -170,6 +190,56 @@ test("admin API requires a session and CSRF token before accepting changes", asy
     })).status()).toBe(400);
   } finally {
     await api.dispose();
+  }
+});
+
+test("unconfigured admin cannot be unlocked by browser storage and has no login form", async ({ page }) => {
+  const apiServer = await startIsolatedApi({});
+  try {
+    const response = await fetch(`${apiServer.baseURL}/api/admin/status`);
+    const status = await response.json();
+    expect(status.configured).toBe(false);
+    const login = await fetch(`${apiServer.baseURL}/api/admin/login`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: testAdminUsername, password: testAdminPassword })
+    });
+    expect(login.status).toBe(503);
+    await page.route("**/api/admin/status", (route) => route.fulfill({ json: status }));
+    await page.addInitScript(() => localStorage.setItem("isAdmin", "true"));
+    await page.goto("/#/admin");
+    await expect(page.getByRole("heading", { name: "Админ-панель пока не настроена" })).toBeVisible();
+    await expect(page.locator('input[type="password"]')).toHaveCount(0);
+    await expect(page.locator(".admin-workspace")).toHaveCount(0);
+  } finally {
+    await apiServer.close();
+  }
+});
+
+test("login attempts are rate limited in an isolated API", async () => {
+  const salt = randomBytes(16).toString("hex");
+  const key = scryptSync(testAdminPassword, Buffer.from(salt, "hex"), 32, {
+    N: 16_384, r: 8, p: 1, maxmem: 64 * 1024 * 1024
+  }).toString("hex");
+  const apiServer = await startIsolatedApi({
+    ADMIN_USERNAME: testAdminUsername,
+    ADMIN_PASSWORD_HASH: `scrypt$16384$8$1$${salt}$${key}`,
+    SESSION_SECRET: randomBytes(32).toString("hex")
+  });
+  try {
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const response = await fetch(`${apiServer.baseURL}/api/admin/login`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: testAdminUsername, password: "invalid-test-attempt" })
+      });
+      expect(response.status).toBe(401);
+    }
+    const limited = await fetch(`${apiServer.baseURL}/api/admin/login`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: testAdminUsername, password: "invalid-test-attempt" })
+    });
+    expect(limited.status).toBe(429);
+  } finally {
+    await apiServer.close();
   }
 });
 

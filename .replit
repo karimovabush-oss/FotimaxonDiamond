@@ -46,8 +46,14 @@ args = "cd artifacts/mockup-sandbox && PORT=23636 BASE_PATH=/__mockup/ npm run d
 outputType = "console"
 
 [[ports]]
+localPort = 3001
+externalPort = 3000
+exposeLocalhost = true
+
+[[ports]]
 localPort = 3002
 externalPort = 3002
+exposeLocalhost = true
 
 [[ports]]
 localPort = 5000

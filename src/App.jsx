@@ -25,7 +25,7 @@ const mapProviders = [
   { key: "mapYandex", href: "https://yandex.uz/maps/org/vosiq_mirzo/45782225576/", mark: "Y" },
   { key: "mapGoogle", href: `https://www.google.com/maps/search/?api=1&query=${storeMapSearch}`, mark: "G" },
   { key: "mapApple", href: `https://maps.apple.com/?q=${storeMapSearch}`, mark: "A" },
-  { key: "map2gis", href: `https://2gis.uz/tashkent/search/${storeMapSearch}`, mark: "2" }
+  { key: "map2gis", href: `https://2gis.uz/tashkent/search/${encodeURIComponent("Vosiq Mirzo, Bunyodkor 15/1")}`, mark: "2" }
 ];
 
 const productTypes = [
@@ -332,6 +332,9 @@ function App() {
     image: record.imageUrl,
     desc: record.descriptions || { ru: "", en: "", uz: "" }
   })), [catalogRecords, language]);
+  const availableBrands = useMemo(() => [...new Set([...brands, ...products.map((item) => item.brand)])], [products]);
+  const availableGemstones = useMemo(() => [...new Set([...gemstones, ...products.flatMap((item) => item.stones)])], [products]);
+  const hasDemoProducts = products.some((item) => item.isDemo);
 
   const openProduct = (product) => {
     setIsProductClosing(false);
@@ -709,7 +712,7 @@ function App() {
             <p>{t.catalogIntro}</p>
           </section>
           <section className="section-pad catalog-content">
-            <p className="catalog-demo-banner">{t.demo}</p>
+            {hasDemoProducts && <p className="catalog-demo-banner">{t.demo}</p>}
             <div className="catalog-assurance">
               <div><AssuranceSticker type="gold" /><span>{t.gold750}</span></div><i />
               <div><AssuranceSticker type="diamond" /><span>{t.diamondsEvery}</span></div><i />
@@ -725,7 +728,7 @@ function App() {
                 <details className="filter-group" open>
                   <summary>{t.brand}<ChevronDown size={15} /></summary>
                   <div className="filter-options">
-                    {brands.map((brand) => <label key={brand} className="filter-option"><input type="checkbox" checked={selectedBrands.includes(brand)} onChange={() => toggleFilter(brand, setSelectedBrands)} /><span>{brand}</span><small>{countByBrand(brand)}</small></label>)}
+                    {availableBrands.map((brand) => <label key={brand} className="filter-option"><input type="checkbox" checked={selectedBrands.includes(brand)} onChange={() => toggleFilter(brand, setSelectedBrands)} /><span>{brand}</span><small>{countByBrand(brand)}</small></label>)}
                   </div>
                 </details>
                 <details className="filter-group" open>
@@ -737,7 +740,7 @@ function App() {
                 <details className="filter-group" open>
                   <summary>{t.stones}<ChevronDown size={15} /></summary>
                   <div className="filter-options">
-                    {gemstones.map((stone) => <label key={stone} className="filter-option"><input type="checkbox" checked={selectedStones.includes(stone)} onChange={() => toggleFilter(stone, setSelectedStones)} /><span>{stoneLabel(stone)}</span><small>{countByStone(stone)}</small></label>)}
+                    {availableGemstones.map((stone) => <label key={stone} className="filter-option"><input type="checkbox" checked={selectedStones.includes(stone)} onChange={() => toggleFilter(stone, setSelectedStones)} /><span>{stoneLabel(stone)}</span><small>{countByStone(stone)}</small></label>)}
                   </div>
                 </details>
                 <div className="sidebar-note"><Diamond size={17} /><p>{t.catalogIntro}</p></div>
@@ -758,7 +761,7 @@ function App() {
                 ) : (
                   <div className="catalog-empty"><Gem size={28} /><h3>{t.emptyTitle}</h3><p>{t.emptyCopy}</p><button className="button button-outline" onClick={clearCatalogFilters}>{t.resetFilters}</button></div>
                 )}
-                <div className="catalog-demo-note">{t.demo}</div>
+                {hasDemoProducts && <div className="catalog-demo-note">{t.demo}</div>}
               </div>
             </div>
           </section>
