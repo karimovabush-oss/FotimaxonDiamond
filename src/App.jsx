@@ -16,6 +16,19 @@ const photos = {
   watchGold: "https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=1400&q=90"
 };
 
+// Add coordinates here only after the boutique pin has been confirmed.
+const confirmedBoutiqueCoordinates = null;
+
+const boutiqueMapUrl = confirmedBoutiqueCoordinates
+  && Number.isFinite(confirmedBoutiqueCoordinates.latitude)
+  && confirmedBoutiqueCoordinates.latitude >= -90
+  && confirmedBoutiqueCoordinates.latitude <= 90
+  && Number.isFinite(confirmedBoutiqueCoordinates.longitude)
+  && confirmedBoutiqueCoordinates.longitude >= -180
+  && confirmedBoutiqueCoordinates.longitude <= 180
+  ? `https://www.google.com/maps/dir/?api=1&destination=${confirmedBoutiqueCoordinates.latitude},${confirmedBoutiqueCoordinates.longitude}`
+  : null;
+
 const productTypes = [
   "Rings", "Earrings", "Pendants", "Charms", "Bracelets",
   "Necklaces & chains", "Brooches", "Watches", "Other"
@@ -133,6 +146,7 @@ const i18n = {
     instagram: "Instagram", instagramCopy: "Официальный Instagram Fotimaxon — новости, украшения и новые коллекции.",
     instagramHandle: "@_fotimaxon_zuxraxon_", phoneValue: "+998 97 700 79 97", callUs: "Позвонить", whatsapp: "Написать в WhatsApp",
     location: "Адрес бутика", locationValue: "проспект Бунёдкор, 15/1, Чиланзарский район, Ташкент",
+    openMaps: "Построить маршрут",
     hours: "Часы работы", hoursValue: "Понедельник–воскресенье, с 10:00 до 19:30",
     phone: "Телефон / WhatsApp", email: "Электронная почта", pending: "Контакт будет добавлен после подтверждения",
     writeTelegram: "Написать в Telegram", openChannel: "Открыть канал", sendMessage: "Отправить сообщение",
@@ -183,6 +197,7 @@ const i18n = {
     instagram: "Instagram", instagramCopy: "Follow Fotimaxon for jewellery, new collections and brand updates.",
     instagramHandle: "@_fotimaxon_zuxraxon_", phoneValue: "+998 97 700 79 97", callUs: "Call", whatsapp: "Message on WhatsApp",
     location: "Boutique address", locationValue: "проспект Бунёдкор, 15/1, Чиланзарский район, Ташкент",
+    openMaps: "Get directions",
     hours: "Opening hours", hoursValue: "Monday–Sunday, 10:00–19:30",
     phone: "Phone / WhatsApp", email: "Email", pending: "Contact details will be added once confirmed",
     writeTelegram: "Message on Telegram", openChannel: "Open channel", sendMessage: "Send a message",
@@ -233,6 +248,7 @@ const i18n = {
     instagram: "Instagram", instagramCopy: "Fotimaxon yangiliklari, taqinchoqlar va yangi kolleksiyalar uchun Instagram sahifamizni kuzating.",
     instagramHandle: "@_fotimaxon_zuxraxon_", phoneValue: "+998 97 700 79 97", callUs: "Qo‘ng‘iroq qilish", whatsapp: "WhatsApp orqali yozish",
     location: "Butik manzili", locationValue: "проспект Бунёдкор, 15/1, Чиланзарский район, Ташкент",
+    openMaps: "Yo‘nalishni ochish",
     hours: "Ish vaqti", hoursValue: "Dushanbadan yakshanbagacha, 10:00 dan 19:30 gacha",
     phone: "Telefon / WhatsApp", email: "Elektron pochta", pending: "Ma’lumot tasdiqlangach qo‘shiladi",
     writeTelegram: "Telegram orqali yozish", openChannel: "Kanalni ochish", sendMessage: "Xabar yuborish",
@@ -653,9 +669,16 @@ function App() {
               <a className="contact-card contact-card-muted" href="https://www.instagram.com/_fotimaxon_zuxraxon_/" target="_blank" rel="noreferrer">
                 <span className="contact-card-icon"><Instagram size={24} /></span><span className="contact-card-label">{t.instagram}</span><strong>{t.instagramHandle}</strong><p>{t.instagramCopy}</p><span className="contact-card-action">{t.instagram} <ArrowUpRight size={16} /></span>
               </a>
-              <div className="contact-card contact-card-muted">
-                <span className="contact-card-icon"><MapPin size={24} /></span><span className="contact-card-label">{t.location}</span><strong>{t.locationValue}</strong>
-              </div>
+              {boutiqueMapUrl ? (
+                <a className="contact-card contact-card-muted" href={boutiqueMapUrl} target="_blank" rel="noopener noreferrer">
+                  <span className="contact-card-icon"><MapPin size={24} /></span><span className="contact-card-label">{t.location}</span><strong>{t.locationValue}</strong>
+                  <span className="contact-card-action">{t.openMaps} <ArrowUpRight size={16} /></span>
+                </a>
+              ) : (
+                <div className="contact-card contact-card-muted">
+                  <span className="contact-card-icon"><MapPin size={24} /></span><span className="contact-card-label">{t.location}</span><strong>{t.locationValue}</strong>
+                </div>
+              )}
             </div>
             <div className="contact-details-strip">
               <div><Phone size={18} /><span><strong>{t.phone}</strong><a href="tel:+998977007997">{t.phoneValue}</a><a href="https://wa.me/998977007997" target="_blank" rel="noreferrer">{t.whatsapp} <ArrowUpRight size={12} /></a></span></div>
