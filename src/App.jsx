@@ -274,7 +274,12 @@ function getPageFromHash() {
 function BrandMark({ light = false }) {
   return (
     <a className={"brand-mark " + (light ? "brand-mark-light" : "")} href="#/" aria-label="Fotimaxon Diamond — home">
-      <span className="brand-symbol"><img src="/brand-emblem.webp" alt="" aria-hidden="true" /></span>
+      <span className="brand-symbol">
+        <picture>
+          <source media="(max-width: 700px)" srcSet="/brand-mobile.png" type="image/png" />
+          <img src="/brand-emblem.png" alt="" aria-hidden="true" />
+        </picture>
+      </span>
       <span className="brand-wording">
         <span className="brand-name">FOTIMAXON</span>
         <span className="brand-subtitle">D I A M O N D</span>
@@ -424,7 +429,7 @@ function App() {
   const renderFooter = () => (
     <footer className="site-footer">
       <div className="footer-top">
-        <div className="footer-brand"><a className="footer-brand-logo-link" href="#/" aria-label="Fotimaxon Diamond — home"><img className="footer-brand-logo" src="/brand-full.webp" alt="Fotimaxon Diamond — Timeless Beauty, Eternal Brilliance" /></a><p>{t.footerTag}</p></div>
+        <div className="footer-brand"><a className="footer-brand-logo-link" href="#/" aria-label="Fotimaxon Diamond — home"><img className="footer-brand-logo" src="/brand-full.png" alt="Fotimaxon Diamond — Timeless Beauty, Eternal Brilliance" /></a><p>{t.footerTag}</p></div>
         <div className="footer-nav"><span>{t.footerNav}</span>
           <a href="#/" onClick={(e) => { e.preventDefault(); goTo("home"); }}>{t.navHome}</a>
           <a href="#/catalog" onClick={(e) => { e.preventDefault(); goTo("catalog"); }}>{t.navCatalog}</a>
