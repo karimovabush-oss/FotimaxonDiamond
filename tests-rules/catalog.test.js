@@ -1,0 +1,91 @@
+import { after, before, test } from "node:test";
+import { readFile } from "node:fs/promises";
+import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
+import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
+
+let env;
+const validProduct = () => ({
+  names: { ru: "Тест", en: "Test", uz: "Test" },
+  descriptions: { ru: "", en: "", uz: "" }, characteristics: { ru: "", en: "", uz: "" },
+  brand: "Test", category: "Rings", sku: null, priceAmount: null, priceCurrency: null,
+  imageUrl: "/images/dubai-ring.webp", gemstones: ["Diamond"],
+  availability: "in_stock", published: true, sortOrder: 0,
+  createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+});
+before(async () => {
+  if (process.env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8080") throw new Error("Local emulator required.");
+  env = await initializeTestEnvironment({
+    projectId: "demo-fotimaxon",
+    firestore: { rules: await readFile("firestore.rules", "utf8") }
+  });
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "admins", "test-admin"), { role: "admin" });
+    for (const [id, overrides] of [
+      ["public", {}], ["draft", { published: false }],
+      ["sold", { availability: "out_of_stock" }], ["unknown", { availability: "unknown" }]
+    ]) await setDoc(doc(context.firestore(), "products", id), { ...validProduct(), ...overrides });
+  });
+});
+after(async () => { await env?.cleanup(); });
+
+test("anonymous clients cannot create, update or delete products", async () => {
+  const db = env.unauthenticatedContext().firestore();
+  await assertFails(setDoc(doc(db, "products", "anonymous"), validProduct()));
+  await assertFails(updateDoc(doc(db, "products", "public"), { published: false }));
+  await assertFails(deleteDoc(doc(db, "products", "public")));
+});
+test("authenticated non-admin clients cannot write products", async () => {
+  const db = env.authenticatedContext("ordinary-user").firestore();
+  await assertFails(setDoc(doc(db, "products", "ordinary"), validProduct()));
+  await assertFails(updateDoc(doc(db, "products", "public"), { published: false }));
+  await assertFails(deleteDoc(doc(db, "products", "public")));
+});
+test("only owner console can assign admins; no client can edit the role collection", async () => {
+  for (const uid of ["ordinary-user", "test-admin"]) {
+    const db = env.authenticatedContext(uid).firestore();
+    await assertFails(setDoc(doc(db, "admins", uid), { role: "admin" }));
+    await assertFails(updateDoc(doc(db, "admins", "test-admin"), { role: "admin" }));
+    await assertFails(deleteDoc(doc(db, "admins", "test-admin")));
+    await assertFails(getDocs(collection(db, "admins")));
+  }
+  await assertFails(setDoc(doc(env.unauthenticatedContext().firestore(), "admins", "hacker"), { role: "admin" }));
+});
+test("admin creates, edits, hides and restores a product without deleting its record", async () => {
+  const db = env.authenticatedContext("test-admin").firestore();
+  const ref = doc(db, "products", "admin-created");
+  await assertSucceeds(setDoc(ref, validProduct()));
+  await assertSucceeds(updateDoc(ref, {
+    names: { ru: "Обновлено", en: "Updated", uz: "Yangilangan" },
+    availability: "out_of_stock", published: false, updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(ref));
+  await assertFails(deleteDoc(ref));
+  await assertSucceeds(updateDoc(ref, { availability: "in_stock", published: true, updatedAt: serverTimestamp() }));
+});
+test("public clients read only published, in-stock products; broad queries fail", async () => {
+  for (const db of [env.unauthenticatedContext().firestore(), env.authenticatedContext("ordinary-user").firestore()]) {
+    await assertSucceeds(getDoc(doc(db, "products", "public")));
+    for (const id of ["draft", "sold", "unknown"]) await assertFails(getDoc(doc(db, "products", id)));
+    await assertFails(getDocs(collection(db, "products")));
+    await assertSucceeds(getDocs(query(collection(db, "products"),
+      where("published", "==", true), where("availability", "==", "in_stock"))));
+  }
+});
+test("server rules reject malformed data and client-controlled timestamps", async () => {
+  const db = env.authenticatedContext("test-admin").firestore();
+  for (const overrides of [
+    { category: "Charms" }, { priceAmount: -1 }, { availability: "invented" },
+    { imageUrl: "javascript:alert(1)" }, { published: "true" },
+    { names: { ru: "", en: "", uz: "" } }, { sortOrder: 1.5 }, { unexpected: true },
+    { createdAt: "not-a-timestamp" }, { updatedAt: "not-a-timestamp" }
+  ]) await assertFails(setDoc(doc(db, "products", "invalid"), { ...validProduct(), ...overrides }));
+});
+test("admin history is append-only and never public", async () => {
+  const db = env.authenticatedContext("test-admin").firestore();
+  const ref = doc(db, "products", "public", "history", "revision");
+  await assertSucceeds(setDoc(ref, { actorUid: "test-admin", recordedAt: serverTimestamp() }));
+  await assertFails(updateDoc(ref, { actorUid: "another" }));
+  await assertFails(deleteDoc(ref));
+  await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), "products", "public", "history", "revision")));
+});

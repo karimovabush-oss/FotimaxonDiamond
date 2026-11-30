@@ -1,3 +1,7 @@
 /artifacts/
 /generated-artifacts/
+/tests-rules/
+/firebase-debug.log
+/firestore-debug.log
+/.firebase/
 /pnpm-lock.yaml

@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Diamond,
   Gem, Heart, Instagram, Menu, Search, Send, SlidersHorizontal, Sparkles,
   X, MapPin, Mail, Phone, MessageCircle, Clock3
 } from "lucide-react";
-import AdminPage from "./AdminPage.jsx";
-import { apiFetch } from "./lib/api.js";
+import { subscribeCatalog } from "./lib/catalog.js";
+const AdminPage = lazy(() => import("./AdminPage.jsx"));
 
 const photos = {
   hero: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&crop=center&w=1400&h=1150&q=95",
@@ -292,7 +292,10 @@ function readSavedFavorites() {
     if (!saved) return [];
     const parsed = JSON.parse(saved);
     if (!Array.isArray(parsed)) return [];
-    return [...new Set(parsed.filter((id) => Number.isSafeInteger(id) && id > 0))];
+    return [...new Set(parsed.filter(id =>
+      (Number.isSafeInteger(id) && id > 0) ||
+      (typeof id === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(id))
+    ))];
   } catch {
     return [];
   }
@@ -378,22 +381,20 @@ function App() {
 
   useEffect(() => {
     if (page !== "catalog") return undefined;
-    const controller = new AbortController();
+    let active = true;
+    let unsubscribe;
     setCatalogLoadState("loading");
-    apiFetch("/api/products", { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Catalog API unavailable.");
-        return response.json();
-      })
-      .then((data) => {
-        if (!Array.isArray(data.products)) throw new Error("Invalid catalog response.");
-        setCatalogRecords(data.products);
+    const fail = () => {
+      if (!active) return;
+      setCatalogRecords([]);
+      setCatalogLoadState("error");
+    };
+    subscribeCatalog((records) => {
+        if (!active) return;
+        setCatalogRecords(records);
         setCatalogLoadState("ready");
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setCatalogLoadState("error");
-      });
-    return () => controller.abort();
+      }, fail).then(stop => { if (active) unsubscribe = stop; else stop(); }).catch(fail);
+    return () => { active = false; unsubscribe?.(); };
   }, [page]);
 
   useEffect(() => {
@@ -823,7 +824,9 @@ function App() {
       )}
 
       {page === "admin" && (
-        <AdminPage language={language} categories={Object.keys(categoryKeys)} typeLabel={typeLabel} />
+        <Suspense fallback={<main className="admin-page standalone-page" aria-busy="true" />}>
+          <AdminPage language={language} categories={Object.keys(categoryKeys)} typeLabel={typeLabel} />
+        </Suspense>
       )}
 
       {renderFooter()}
@@ -899,6 +902,7 @@ function App() {
               <SectionEyebrow>{selectedProduct.brand} · {typeLabel(selectedProduct.type)}</SectionEyebrow>
               <h2>{selectedProduct.name}</h2>
               <p>{selectedProduct.desc[language]}</p>
+              {selectedProduct.characteristics?.[language] && <p>{selectedProduct.characteristics[language]}</p>}
               {selectedProduct.isDemo && <p className="modal-demo-note">{t.demo}</p>}
               <div className="modal-product-specs"><span><Gem size={15} /> {t.modalGold}</span><span><Diamond size={15} /> {t.diamondSpec}</span><span><Sparkles size={15} /> {selectedProduct.stones.map(stoneLabel).join(", ")}</span></div>
               <div className="modal-divider" />

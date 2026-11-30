@@ -6,8 +6,8 @@ description: Зафиксированная пользователем схем�
 - Replit используется для разработки и тестирования; GitHub `karimovabush-oss/FotimaxonDiamond`, ветка `main`, — основной репозиторий; Render — production-хостинг с существующим Auto Deploy.
 - Не создавать новый репозиторий GitHub, новый Render-сервис или production-сайт на Replit.
 - Не отправлять изменения в GitHub без отдельного разрешения пользователя и не использовать кнопку Publish в Replit для рабочего сайта. После разрешения выполнить Commit + Push только в `main`, затем позволить существующему Render Auto Deploy развернуть изменения.
-- Не оставлять в `package-lock.json` ссылки на `package-firewall.replit.internal`: Render не может разрешить внутренний Replit-хост; для внешней сборки использовать URL `registry.npmjs.org`.
-- Подготовка защищённой админки не разрешает создавать API/PostgreSQL на Render или менять Static Site, DNS и домен. Для будущих ресурсов и возможных расходов нужно отдельное согласование пользователя.
+- Не оставлять в `package-lock.json` ссылки на `package-firewall.replit.internal`: Render не может разрешить внутренний Replit-хост; использовать публичные URL либо lock-файл без registry-resolved URL с сохранением версий и integrity.
+- Для админки выбран Firebase Spark вместо Render API/PostgreSQL (см. firebase-architecture.md). Не создавать платные ресурсы и не менять Static Site, DNS и домен; будущая настройка Web config и публикация требуют отдельного разрешения.
 
 **Why:** пользователь задал эту схему и границу одобрения, чтобы production обновлялся только через существующий Render. Одна сборка Render также завершилась с `ENOTFOUND`, потому что lock-файл ссылался на внутренний Replit package firewall.
 

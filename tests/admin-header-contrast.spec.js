@@ -44,11 +44,8 @@ for (const width of [1440, 390]) {
     test(`admin masthead stays readable at ${width}px in ${language}, including after scroll`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       await page.addInitScript((lang) => localStorage.setItem("fotimaxon-language", lang), language);
-      // Exercise the closed configuration state; never bypass authentication.
-      await page.route("**/api/admin/status", (route) =>
-        route.fulfill({ json: { configured: false, authenticated: false } })
-      );
-      await page.goto("/#/admin");
+      // A separate Vite instance has no Firebase configuration, with no auth bypass.
+      await page.goto("http://127.0.0.1:4174/#/admin");
       await expect(page.getByRole("heading", { name: headings[language] })).toBeVisible();
       await expect(page.locator('input[type="password"]')).toHaveCount(0);
       await expect(page.locator(".admin-workspace")).toHaveCount(0);

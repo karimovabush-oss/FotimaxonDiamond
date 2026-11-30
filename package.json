@@ -3,32 +3,30 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "overrides": {
+    "@firebase/app": "0.16.2",
+    "@firebase/app-compat": "0.5.18"
+  },
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "dev:test": "node scripts/dev.mjs --test-mode --api-port 3002",
+    "dev:test": "node scripts/dev.mjs --mode test",
     "build": "vite build",
-    "start:api": "node server/index.js",
     "preview": "vite preview",
-    "test:responsive": "playwright test",
-    "db:migrate": "node scripts/migrate.js",
-    "db:seed:dev": "ALLOW_DEMO_CATALOG=true node scripts/seed-dev-catalog.js",
-    "admin:hash-password": "node scripts/hash-admin-password.js"
+    "test:responsive": "firebase emulators:exec --project demo-fotimaxon --only auth,firestore \"playwright test\"",
+    "test:rules": "firebase emulators:exec --project demo-fotimaxon --only firestore \"node --test tests-rules/*.test.js\""
   },
   "dependencies": {
-    "connect-pg-simple": "^10.0.0",
-    "express": "^5.3.0",
-    "express-rate-limit": "^8.7.5",
-    "express-session": "^1.19.0",
-    "helmet": "^8.3.0",
+    "firebase": "^12.19.0",
     "lucide-react": "^0.468.0",
-    "pg": "^8.23.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
     "@playwright/test": "^1.65.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "firebase-tools": "^15.37.0",
     "vite": "^6.0.5"
   }
 }

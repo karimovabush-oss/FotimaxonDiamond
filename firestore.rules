@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
+    }
+    function localized(value, maxLength, required) {
+      return value is map && value.keys().hasOnly(['ru', 'en', 'uz'])
+        && value.keys().hasAll(['ru', 'en', 'uz'])
+        && value.ru is string && value.en is string && value.uz is string
+        && value.ru.size() <= maxLength && value.en.size() <= maxLength && value.uz.size() <= maxLength
+        && (!required || (value.ru.size() > 0 && value.en.size() > 0 && value.uz.size() > 0));
+    }
+    function productValid(p) {
+      return p.keys().hasAll(['names', 'descriptions', 'brand', 'category', 'sku', 'priceAmount',
+          'priceCurrency', 'imageUrl', 'gemstones', 'characteristics', 'availability',
+          'published', 'sortOrder', 'createdAt', 'updatedAt'])
+        && p.keys().hasOnly(['names', 'descriptions', 'brand', 'category', 'sku', 'priceAmount',
+          'priceCurrency', 'imageUrl', 'gemstones', 'characteristics', 'availability',
+          'published', 'sortOrder', 'createdAt', 'updatedAt'])
+        && localized(p.names, 160, true) && localized(p.descriptions, 4000, false)
+        && localized(p.characteristics, 4000, false)
+        && p.brand is string && p.brand.size() > 0 && p.brand.size() <= 100
+        && p.category in ['Rings', 'Earrings', 'Pendant', 'Bracelets', 'Necklaces', 'Chains', 'Brooches', 'Watches', 'Other']
+        && (p.sku == null || (p.sku is string && p.sku.size() <= 100))
+        && (p.priceAmount == null || (p.priceAmount is number && p.priceAmount >= 0 && p.priceAmount <= 999999999999.99))
+        && (p.priceCurrency == null || p.priceCurrency in ['UZS', 'USD', 'EUR'])
+        && (p.priceAmount == null || p.priceCurrency != null)
+        && p.imageUrl is string && p.imageUrl.size() <= 2048
+        && p.imageUrl.matches('(/[^/].*|https://[^/@\\s]+/.*)')
+        && p.gemstones is list && p.gemstones.size() <= 20
+        && p.availability in ['unknown', 'in_stock', 'out_of_stock']
+        && p.published is bool
+        && p.sortOrder is int && p.sortOrder >= 0 && p.sortOrder <= 1000000
+        && p.createdAt is timestamp && p.updatedAt == request.time;
+    }
+    match /admins/{uid} {
+      // Self lookup is used to show/deny the UI; rights are enforced again on every product request.
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+    match /products/{id} {
+      allow read: if isAdmin() || (resource.data.published == true
+        && resource.data.availability == 'in_stock');
+      allow create: if isAdmin() && productValid(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() && productValid(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      // Availability is a status change, never a destructive delete.
+      allow delete: if false;
+      match /history/{revision} {
+        allow read: if isAdmin();
+        allow create: if isAdmin()
+          && request.resource.data.actorUid == request.auth.uid
+          && request.resource.data.recordedAt == request.time
+          && existsAfter(/databases/$(database)/documents/products/$(id));
+        allow update, delete: if false;
+      }
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

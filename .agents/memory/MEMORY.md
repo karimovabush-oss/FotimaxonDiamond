@@ -1,2 +1,4 @@
 - [Порядок публикации Fotimaxon](publishing-workflow.md) — Push в main только после разрешения; для Render проверять lock-файл на внутренние Replit URL.
 - [Статус материалов каталога](catalog-content-status.md) — Владелец пока оставил товары демонстрационными; новые подборки не означают подтверждение ассортимента.
+- [Firebase-архитектура](firebase-architecture.md) — Spark Auth/Firestore вместо Render API/PostgreSQL; админка на том же сайте, без платной инфраструктуры.
+- [Firebase SDK в тестах](firebase-sdk-testing.md) — compat-регистрация требует одного app singleton, а не только совместимого peer major.

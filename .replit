@@ -1,7 +1,8 @@
-modules = ["nodejs-20", "web", "python-base-3.13", "postgresql-16"]
+modules = ["web", "python-base-3.13", "postgresql-16", "nodejs-24"]
 
 [nix]
 channel = "stable-25_05"
+packages = ["jdk21_headless"]
 
 [agent]
 expertMode = true

@@ -1,5 +1,5 @@
-// Existing editorial demo catalog, shared by the Preview adapter and DB seeder.
-// Production never falls back to this file when its API or database is unavailable.
+// Existing editorial demo catalog: local Preview and emulator tests only.
+// Production never imports or automatically uploads these fixtures.
 export const demoProducts = [
   {
     id: 1, name: "Move Uno", brand: "Messika", type: "Rings", stones: ["Diamond"],

@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, LockKeyhole, LogOut, Plus, Save, X } from "lucide-react";
-import { apiFetch } from "./lib/api.js";
+import { observeAdmin, loginAdmin, logoutAdmin, loadAdminProducts, saveAdminProduct } from "./lib/firebaseCatalog.js";
 
 const messages = {
   ru: {
     eyebrow: "FOTIMAXON DIAMOND · ADMIN", title: "Управление ассортиментом",
     loading: "Проверяем настройки защищённого доступа…",
     notConfigured: "Админ-панель пока не настроена",
-    notConfiguredBody: "Для входа нужны серверная база данных и учётные данные администратора в защищённых переменных окружения. Доступ закрыт; пароль в браузере или в локальном хранилище не используется.",
-    loginTitle: "Вход администратора", username: "Имя пользователя", password: "Пароль",
+    notConfiguredBody: "Требуется настройка Firebase Authentication и Firestore, а также назначение администратора владельцем проекта. Пока настройка не завершена, доступ к управлению закрыт.",
+    loginTitle: "Вход администратора", username: "Email", password: "Пароль",
     login: "Войти", loginError: "Не удалось войти. Проверьте данные или попробуйте позже.",
     loadError: "Не удалось загрузить каталог с сервера.", logout: "Выйти",
     products: "Изделия", newProduct: "Добавить изделие", edit: "Редактировать",
@@ -26,14 +26,15 @@ const messages = {
     noProducts: "Изделий пока нет.", demo: "Демо-товар",
     adminUnavailable: "Сервер каталога временно недоступен.",
     skuConflict: "Такой артикул уже используется.",
-    saveError: "Не удалось сохранить изменения."
+    saveError: "Не удалось сохранить изменения.", sortOrder: "Порядок показа",
+    characteristics: "Характеристики", accessDenied: "Нет доступа администратора."
   },
   en: {
     eyebrow: "FOTIMAXON DIAMOND · ADMIN", title: "Catalog management",
     loading: "Checking secure access configuration…",
     notConfigured: "Admin access is not configured yet",
-    notConfiguredBody: "A server database and administrator credentials in protected environment variables are required. Access is closed; no browser or local-storage password is used.",
-    loginTitle: "Administrator sign in", username: "Username", password: "Password",
+    notConfiguredBody: "Firebase Authentication and Firestore must be configured, and the project owner must assign an administrator. Catalog management remains closed until setup is complete.",
+    loginTitle: "Administrator sign in", username: "Email", password: "Password",
     login: "Sign in", loginError: "Sign-in failed. Check the credentials or try again later.",
     loadError: "The server catalog could not be loaded.", logout: "Sign out",
     products: "Products", newProduct: "Add a product", edit: "Edit",
@@ -51,14 +52,15 @@ const messages = {
     noProducts: "No products yet.", demo: "Demo item",
     adminUnavailable: "The catalog server is temporarily unavailable.",
     skuConflict: "That SKU is already in use.",
-    saveError: "The changes could not be saved."
+    saveError: "The changes could not be saved.", sortOrder: "Display order",
+    characteristics: "Specifications", accessDenied: "Administrator access is required."
   },
   uz: {
     eyebrow: "FOTIMAXON DIAMOND · ADMIN", title: "Assortimentni boshqarish",
     loading: "Himoyalangan kirish sozlamalari tekshirilmoqda…",
     notConfigured: "Admin paneli hali sozlanmagan",
-    notConfiguredBody: "Kirish uchun server bazasi va himoyalangan muhit o‘zgaruvchilarida administrator ma’lumotlari kerak. Kirish yopiq; parol brauzer yoki local storage’da saqlanmaydi.",
-    loginTitle: "Administrator kirishi", username: "Foydalanuvchi nomi", password: "Parol",
+    notConfiguredBody: "Firebase Authentication va Firestore sozlanishi, loyiha egasi esa administrator tayinlashi kerak. Sozlash tugamaguncha boshqaruvga kirish yopiq.",
+    loginTitle: "Administrator kirishi", username: "Email", password: "Parol",
     login: "Kirish", loginError: "Kirish amalga oshmadi. Ma’lumotlarni tekshiring yoki keyinroq urinib ko‘ring.",
     loadError: "Katalogni serverdan yuklab bo‘lmadi.", logout: "Chiqish",
     products: "Buyumlar", newProduct: "Buyum qo‘shish", edit: "Tahrirlash",
@@ -76,7 +78,8 @@ const messages = {
     noProducts: "Hozircha buyumlar yo‘q.", demo: "Demo buyum",
     adminUnavailable: "Katalog serveri vaqtincha ishlamayapti.",
     skuConflict: "Bu artikul allaqachon ishlatilmoqda.",
-    saveError: "O‘zgarishlarni saqlab bo‘lmadi."
+    saveError: "O‘zgarishlarni saqlab bo‘lmadi.", sortOrder: "Ko‘rsatish tartibi",
+    characteristics: "Xususiyatlar", accessDenied: "Administrator huquqi talab etiladi."
   }
 };
 
@@ -91,6 +94,8 @@ function emptyForm() {
     descriptions: { ru: "", en: "", uz: "" },
     imageUrl: "",
     gemstonesText: "",
+    characteristics: { ru: "", en: "", uz: "" },
+    sortOrder: 0,
     availability: "unknown",
     published: false
   };
@@ -107,15 +112,11 @@ function fromProduct(product) {
     descriptions: { ...product.descriptions },
     imageUrl: product.imageUrl,
     gemstonesText: (product.gemstones || []).join(", "),
+    characteristics: { ru: "", en: "", uz: "", ...product.characteristics },
+    sortOrder: product.sortOrder || 0,
     availability: product.availability,
     published: Boolean(product.published)
   };
-}
-
-async function readJson(response) {
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw Object.assign(new Error(body.code || "REQUEST_FAILED"), { code: body.code, status: response.status });
-  return body;
 }
 
 export default function AdminPage({ language, categories, typeLabel }) {
@@ -123,7 +124,6 @@ export default function AdminPage({ language, categories, typeLabel }) {
   const [status, setStatus] = useState(null);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [csrfToken, setCsrfToken] = useState("");
   const [products, setProducts] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [formOpen, setFormOpen] = useState(false);
@@ -133,25 +133,25 @@ export default function AdminPage({ language, categories, typeLabel }) {
   const [busy, setBusy] = useState(false);
 
   async function loadAdminData() {
-    const csrf = await readJson(await apiFetch("/api/admin/csrf"));
-    const data = await readJson(await apiFetch("/api/admin/products"));
-    setCsrfToken(csrf.token);
-    setProducts(data.products);
+    setProducts(await loadAdminProducts());
   }
 
   useEffect(() => {
     let active = true;
-    apiFetch("/api/admin/status")
-      .then(readJson)
-      .then((data) => {
-        if (!active) return;
-        setStatus(data);
-        if (data.configured && data.authenticated) loadAdminData().catch(() => setError(t.loadError));
-      })
-      .catch(() => {
-        if (active) setStatus({ configured: false, unavailable: true });
-      });
-    return () => { active = false; };
+    const stop = observeAdmin(data => {
+      if (!active) return;
+      setStatus(data);
+      if (!data.authenticated) {
+        setProducts([]);
+        setFormOpen(false);
+      }
+      if (data.denied) setError(t.accessDenied);
+      if (data.authenticated) {
+        loadAdminProducts().then(items => { if (active) setProducts(items); })
+          .catch(() => { if (active) setError(t.loadError); });
+      }
+    });
+    return () => { active = false; stop(); };
   }, [language]);
 
   async function submitLogin(event) {
@@ -159,16 +159,11 @@ export default function AdminPage({ language, categories, typeLabel }) {
     setBusy(true);
     setError("");
     try {
-      await readJson(await apiFetch("/api/admin/login", {
-        method: "POST",
-        body: JSON.stringify({ username, password })
-      }));
-      setPassword("");
-      setStatus({ configured: true, authenticated: true });
-      await loadAdminData();
+      await loginAdmin(username.trim(), password);
     } catch {
       setError(t.loginError);
     } finally {
+      setPassword("");
       setBusy(false);
     }
   }
@@ -212,17 +207,13 @@ export default function AdminPage({ language, categories, typeLabel }) {
       descriptions: form.descriptions,
       imageUrl: form.imageUrl,
       gemstones: form.gemstonesText.split(",").map((stone) => stone.trim()).filter(Boolean),
+      characteristics: form.characteristics,
+      sortOrder: Number(form.sortOrder),
       availability: form.availability,
       published: form.published
     };
     try {
-      const path = editingId ? `/api/admin/products/${editingId}` : "/api/admin/products";
-      const method = editingId ? "PATCH" : "POST";
-      await readJson(await apiFetch(path, {
-        method,
-        headers: { "X-CSRF-Token": csrfToken },
-        body: JSON.stringify(payload)
-      }));
+      await saveAdminProduct(editingId, payload);
       await loadAdminData();
       setNotice(t.saved);
       setEditingId(null);
@@ -242,14 +233,9 @@ export default function AdminPage({ language, categories, typeLabel }) {
   async function logout() {
     setBusy(true);
     try {
-      await readJson(await apiFetch("/api/admin/logout", {
-        method: "POST",
-        headers: { "X-CSRF-Token": csrfToken },
-        body: "{}"
-      }));
+      await logoutAdmin();
       setProducts([]);
       setStatus({ configured: true, authenticated: false });
-      setCsrfToken("");
     } catch {
       setError(t.adminUnavailable);
     } finally {
@@ -276,10 +262,10 @@ export default function AdminPage({ language, categories, typeLabel }) {
         </section>
       )}
 
-      {status.configured && !status.authenticated && (
+      {status.configured && !status.unavailable && !status.authenticated && (
         <form className="admin-login-card" onSubmit={submitLogin}>
           <h2>{t.loginTitle}</h2>
-          <label>{t.username}<input autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} required /></label>
+          <label>{t.username}<input type="email" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} required /></label>
           <label>{t.password}<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
           {error && <p className="admin-error" role="alert">{error}</p>}
           <button className="button button-gold" type="submit" disabled={busy}><LockKeyhole size={15} />{t.login}</button>
@@ -320,6 +306,7 @@ export default function AdminPage({ language, categories, typeLabel }) {
                 </label>
                 <label>{t.sku}<input value={form.sku} onChange={(event) => updateField("sku", event.target.value)} maxLength={100} /></label>
                 <label>{t.price}<input type="number" min="0" step="0.01" value={form.priceAmount} onChange={(event) => updateField("priceAmount", event.target.value)} /></label>
+                <label>{t.sortOrder}<input type="number" min="0" max="1000000" step="1" value={form.sortOrder} onChange={(event) => updateField("sortOrder", event.target.value)} required /></label>
                 <label>{t.currency}
                   <select aria-label={t.currency} value={form.priceCurrency} onChange={(event) => updateField("priceCurrency", event.target.value)}>
                     <option value="">{t.noCurrency}</option><option value="UZS">UZS</option><option value="USD">USD</option><option value="EUR">EUR</option>
@@ -330,6 +317,11 @@ export default function AdminPage({ language, categories, typeLabel }) {
                 {["ru", "en", "uz"].map((lang) => (
                   <label className="admin-form-wide" key={`description-${lang}`}>{t[`description${lang[0].toUpperCase()}${lang.slice(1)}`]}
                     <textarea rows={3} value={form.descriptions[lang]} onChange={(event) => updateLocalized("descriptions", lang, event.target.value)} maxLength={4000} />
+                  </label>
+                ))}
+                {["ru", "en", "uz"].map(lang => (
+                  <label className="admin-form-wide" key={`characteristics-${lang}`}>{t.characteristics} — {lang.toUpperCase()}
+                    <textarea rows={2} value={form.characteristics[lang]} onChange={event => updateLocalized("characteristics", lang, event.target.value)} maxLength={4000} />
                   </label>
                 ))}
                 <label>{t.availability}
