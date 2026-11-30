@@ -278,6 +278,7 @@ img { display: block; width: 100%; }
   --pointer-x: 50vw;
   --pointer-y: 50vh;
   --scroll-progress: 0;
+  --hero-shift: 0px;
 }
 html { scroll-behavior: smooth; }
 body::after {
@@ -304,7 +305,7 @@ body::after {
   background-position: right 15% center;
   background-repeat: no-repeat;
   opacity: .98;
-  transform: translate3d(0, calc(var(--scroll-progress) * 34px), 0);
+  transform: translate3d(0, var(--hero-shift), 0);
   animation: heroJewelFloat 9s ease-in-out infinite;
   filter: drop-shadow(0 35px 75px rgba(0,0,0,.34));
 }
@@ -464,8 +465,8 @@ body::after {
   55% { opacity: .28; transform: scale(.65) rotate(65deg); }
 }
 @keyframes heroJewelFloat {
-  0%, 100% { transform: translate3d(0, calc(var(--scroll-progress) * 34px), 0) scale(1); }
-  50% { transform: translate3d(0, calc(var(--scroll-progress) * 34px - 12px), 0) scale(1.018); }
+  0%, 100% { transform: translate3d(0, var(--hero-shift), 0) scale(1); }
+  50% { transform: translate3d(0, calc(var(--hero-shift) - 12px), 0) scale(1.018); }
 }
 @keyframes orbitRotate { from { rotate: 0deg; } to { rotate: 360deg; } }
 @keyframes sealFloat { 0%,100% { translate: 0 0; } 50% { translate: 0 -12px; } }
