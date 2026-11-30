@@ -49,6 +49,54 @@ test("catalog search, brand filters, sorting, favorites and detail dialog work",
   await expect(cards).toHaveCount(12);
 });
 
+test("catalog categories stay separate and localized without losing products", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#/catalog");
+  const cards = page.locator(".catalog-product-grid .product-card");
+  const categoryChips = page.locator(".catalog-categories .category-chip");
+  const filterOptions = page.locator(".filter-group").filter({ hasText: "Тип изделия" }).locator(".filter-option");
+
+  await expect(cards).toHaveCount(12);
+  await expect(categoryChips).toContainText(["Все", "Кольца", "Серьги", "Кулон", "Браслеты", "Колье", "Цепочки", "Броши", "Часы", "Другое"]);
+  expect(await categoryChips.allTextContents()).not.toContain("Шармы");
+  expect(await filterOptions.allTextContents()).not.toContain("Шармы");
+
+  await categoryChips.filter({ hasText: "Кулон" }).click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText("Rose des Vents");
+  await expect(cards.first()).toContainText("Кулон");
+
+  await categoryChips.filter({ hasText: "Колье" }).click();
+  await expect(cards).toHaveCount(2);
+  await expect(cards).toContainText(["Move Classique", "Alhambra Éclat"]);
+
+  await categoryChips.filter({ hasText: "Цепочки" }).click();
+  await expect(cards).toHaveCount(0);
+  await expect(page.locator(".catalog-empty")).toBeVisible();
+
+  await page.locator(".sidebar-heading button:not(.mobile-filters-toggle)").click();
+  await expect(cards).toHaveCount(12);
+  await expect(cards.filter({ hasText: "Charms Joaillerie" })).toHaveCount(1);
+
+  const translations = [
+    { language: "en", labels: ["Pendant", "Necklaces", "Chains"] },
+    { language: "uz", labels: ["Kulon", "Marjonlar", "Zanjirlar"] }
+  ];
+  for (const { language, labels } of translations) {
+    await page.locator(".language-switcher button").filter({ hasText: language.toUpperCase() }).click();
+    await expect(categoryChips).toContainText(labels);
+    expect(await categoryChips.allTextContents()).not.toContain("Charms");
+  }
+
+  await page.locator(".language-switcher button").filter({ hasText: "RU" }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await categoryChips.filter({ hasText: "Колье" }).click();
+  await expect(cards).toHaveCount(2);
+  await categoryChips.filter({ hasText: "Цепочки" }).click();
+  await expect(cards).toHaveCount(0);
+});
+
 test("favorites are saved, restored after reload, and removed", async ({ page }) => {
   await page.goto("/#/catalog");
   const favorite = page.locator(".favorite-button").first();

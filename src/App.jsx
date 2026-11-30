@@ -30,8 +30,8 @@ const boutiqueMapUrl = confirmedBoutiqueCoordinates
   : null;
 
 const productTypes = [
-  "Rings", "Earrings", "Pendants", "Charms", "Bracelets",
-  "Necklaces & chains", "Brooches", "Watches", "Other"
+  "Rings", "Earrings", "Pendant", "Bracelets",
+  "Necklaces", "Chains", "Brooches", "Watches", "Other"
 ];
 
 const brands = ["Messika", "Dior", "Van Cleef & Arpels", "Baku Brilliant"];
@@ -46,7 +46,7 @@ const products = [
     en: "A statement ring with a brilliant-cut centre and a sparkling diamond-set band.",
     uz: "Markaziy nafis qirrali tosh va brilliantlar bilan bezatilgan nafis uzuk."
   }},
-  { id: 2, name: "Move Classique", brand: "Messika", type: "Necklaces & chains", stones: ["Diamond"], image: photos.necklace, desc: {
+  { id: 2, name: "Move Classique", brand: "Messika", type: "Necklaces", stones: ["Diamond"], image: photos.necklace, desc: {
     ru: "Изящное колье с бриллиантовым акцентом для повседневного и вечернего образа.",
     en: "An elegant diamond-accent necklace for day-to-evening styling.",
     uz: "Kundalik va kechki obraz uchun brilliant aksentli nafis marjon."
@@ -56,8 +56,8 @@ const products = [
     en: "A modern bracelet defined by a striking line of precious stones.",
     uz: "Qimmatbaho toshlar qatori va zamonaviy shaklga ega bilaguzuk."
   }},
-  { id: 4, name: "Rose des Vents", brand: "Dior", type: "Pendants", stones: ["Diamond", "Sapphire"], image: photos.ring, desc: {
-    ru: "Подвес с графичным мотивом и глубоким цветным акцентом.",
+  { id: 4, name: "Rose des Vents", brand: "Dior", type: "Pendant", stones: ["Diamond", "Sapphire"], image: photos.ring, desc: {
+    ru: "Кулон с графичным мотивом и глубоким цветным акцентом.",
     en: "A pendant with a graphic motif and a rich coloured-stone accent.",
     uz: "Grafik naqsh va chuqur rangli tosh aksentiga ega kulon."
   }},
@@ -71,7 +71,7 @@ const products = [
     en: "A jewellery watch with diamond details and an elegant dial.",
     uz: "Brilliant detallari va nafis siferblatga ega zargarlik soati."
   }},
-  { id: 7, name: "Alhambra Éclat", brand: "Van Cleef & Arpels", type: "Necklaces & chains", stones: ["Diamond", "Emerald"], image: photos.necklace, desc: {
+  { id: 7, name: "Alhambra Éclat", brand: "Van Cleef & Arpels", type: "Necklaces", stones: ["Diamond", "Emerald"], image: photos.necklace, desc: {
     ru: "Колье с четырёхлистным мотивом и драгоценными зелёными акцентами.",
     en: "A necklace with a four-leaf motif and precious green accents.",
     uz: "To‘rt bargli naqsh va yashil qimmatbaho tosh aksentlariga ega marjon."
@@ -265,10 +265,10 @@ const i18n = {
 const categoryKeys = {
   "Rings": { ru: "Кольца", en: "Rings", uz: "Uzuklar" },
   "Earrings": { ru: "Серьги", en: "Earrings", uz: "Ziraklar" },
-  "Pendants": { ru: "Подвесы", en: "Pendants", uz: "Kulonlar" },
-  "Charms": { ru: "Шармы", en: "Charms", uz: "Sharm va kulonlar" },
+  "Pendant": { ru: "Кулон", en: "Pendant", uz: "Kulon" },
   "Bracelets": { ru: "Браслеты", en: "Bracelets", uz: "Bilaguzuklar" },
-  "Necklaces & chains": { ru: "Колье и цепи", en: "Necklaces & chains", uz: "Marjon va zanjirlar" },
+  "Necklaces": { ru: "Колье", en: "Necklaces", uz: "Marjonlar" },
+  "Chains": { ru: "Цепочки", en: "Chains", uz: "Zanjirlar" },
   "Brooches": { ru: "Броши", en: "Brooches", uz: "Broshlar" },
   "Watches": { ru: "Часы", en: "Watches", uz: "Soatlar" },
   "Other": { ru: "Другое", en: "Other", uz: "Boshqa" }
@@ -590,7 +590,7 @@ function App() {
                 { name: t.editorialGroups[0], image: photos.ring, count: "01", note: typeLabel("Rings"), type: "Rings" },
                 { name: t.editorialGroups[1], image: photos.bracelet, count: "02", note: typeLabel("Bracelets"), type: "Bracelets" },
                 { name: t.editorialGroups[2], image: photos.earrings, count: "03", note: typeLabel("Earrings"), type: "Earrings" },
-                { name: t.editorialGroups[3], image: photos.necklace, count: "04", note: typeLabel("Necklaces & chains"), type: "Necklaces & chains" }
+                { name: t.editorialGroups[3], image: photos.necklace, count: "04", note: typeLabel("Necklaces"), type: "Necklaces" }
               ].map((item) => (
                 <a className="collection-card" href="#/catalog" key={item.type} onClick={(e) => { e.preventDefault(); setActiveCategory(item.type); goTo("catalog"); }}>
                   <div className="collection-image-wrap"><img src={item.image} alt={item.name} loading="lazy" /></div>
