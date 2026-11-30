@@ -352,7 +352,7 @@ function App() {
       const categoryMatch = activeCategory === "All" || item.type === activeCategory;
       const brandMatch = selectedBrands.length === 0 || selectedBrands.includes(item.brand);
       const stoneMatch = selectedStones.length === 0 || selectedStones.some((stone) => item.stones.includes(stone));
-      const textMatch = !query || [item.name, item.brand, item.type, ...item.stones].join(" ").toLocaleLowerCase().includes(query);
+      const textMatch = !query || [item.name, item.brand, item.type, typeLabel(item.type), ...item.stones, ...item.stones.map(stoneLabel), item.desc[language]].join(" ").toLocaleLowerCase().includes(query);
       return categoryMatch && brandMatch && stoneMatch && textMatch;
     });
     if (sortBy === "name") result.sort((a, b) => a.name.localeCompare(b.name));
