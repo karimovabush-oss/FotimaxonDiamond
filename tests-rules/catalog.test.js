@@ -105,3 +105,78 @@ test("admin history is append-only and never public", async () => {
   await assertFails(deleteDoc(ref));
   await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), "products", "public", "history", "revision")));
 });
+
+const favoriteData = () => ({ productId: "public", updatedAt: serverTimestamp() });
+const cartData = () => ({
+  productId: "public", quantity: 2, updatedAt: serverTimestamp(),
+  snapshot: { names: { ru: "Тест", en: "Test", uz: "Test" },
+    sku: "TEST-001", priceAmount: 125.50, priceCurrency: "USD", imageUrl: "/images/dubai-ring.webp" }
+});
+test("anonymous users cannot read or write customer data", async () => {
+  const db = env.unauthenticatedContext().firestore();
+  for (const name of ["favorites", "cart", "operations"]) {
+    const ref = doc(db, "customers", "customer-a", name, "public");
+    await assertFails(getDoc(ref));
+    await assertFails(setDoc(ref, name === "cart" ? cartData() : favoriteData()));
+    await assertFails(deleteDoc(ref));
+  }
+});
+test("an authenticated owner manages only their own favorites and cart", async () => {
+  const db = env.authenticatedContext("customer-a").firestore();
+  for (const [name, value] of [["favorites", favoriteData()], ["cart", cartData()]]) {
+    const ref = doc(db, "customers", "customer-a", name, "public");
+    await assertSucceeds(setDoc(ref, value));
+    await assertSucceeds(getDoc(ref));
+    await assertSucceeds(getDocs(collection(db, "customers", "customer-a", name)));
+    if (name === "cart") await assertSucceeds(updateDoc(ref, { quantity: 3, updatedAt: serverTimestamp() }));
+    await assertSucceeds(deleteDoc(ref));
+  }
+});
+test("customer A and admins cannot read or modify customer B data", async () => {
+  for (const uid of ["customer-a", "test-admin"]) {
+    const db = env.authenticatedContext(uid).firestore();
+    for (const [name, value] of [["favorites", favoriteData()], ["cart", cartData()]]) {
+      const ref = doc(db, "customers", "customer-b", name, "public");
+      await assertFails(getDoc(ref));
+      await assertFails(getDocs(collection(db, "customers", "customer-b", name)));
+      await assertFails(setDoc(ref, value));
+      await assertFails(deleteDoc(ref));
+    }
+    await assertFails(getDocs(collection(db, "customers")));
+  }
+});
+test("customer data validates IDs, fields, quantities, snapshots and server timestamps", async () => {
+  const db = env.authenticatedContext("customer-validation").firestore();
+  const favorite = doc(db, "customers", "customer-validation", "favorites", "public");
+  for (const overrides of [{ productId: "other" }, { role: "admin" }, { updatedAt: "fake" }]) {
+    await assertFails(setDoc(favorite, { ...favoriteData(), ...overrides }));
+  }
+  const cart = doc(db, "customers", "customer-validation", "cart", "public");
+  for (const overrides of [
+    { quantity: 0 }, { quantity: -1 }, { quantity: 1.5 }, { quantity: 1000001 },
+    { productId: "other" }, { role: "admin" }, { updatedAt: "fake" },
+    { snapshot: { ...cartData().snapshot, priceAmount: -1 } },
+    { snapshot: { ...cartData().snapshot, imageUrl: "javascript:alert(1)" } },
+    { snapshot: { ...cartData().snapshot, names: { ru: "x".repeat(161), en: "", uz: "" } } }
+  ]) await assertFails(setDoc(cart, { ...cartData(), ...overrides }));
+  await assertFails(setDoc(doc(db, "customers", "customer-validation"), { role: "admin" }));
+});
+test("customers cannot read admin documents or acquire administrator permissions", async () => {
+  const db = env.authenticatedContext("customer-validation").firestore();
+  await assertFails(getDoc(doc(db, "admins", "customer-validation")));
+  await assertFails(getDoc(doc(db, "admins", "test-admin")));
+  await assertFails(setDoc(doc(db, "admins", "customer-validation"), { role: "admin" }));
+  await assertFails(updateDoc(doc(db, "products", "public"), { published: false }));
+  await assertSucceeds(getDoc(doc(env.authenticatedContext("test-admin").firestore(), "admins", "test-admin")));
+});
+test("idempotency receipts are private, immutable and timestamp-validated", async () => {
+  const db = env.authenticatedContext("receipt-owner").firestore();
+  const ref = doc(db, "customers", "receipt-owner", "operations", "operation-1");
+  await assertSucceeds(setDoc(ref, { createdAt: serverTimestamp() }));
+  await assertSucceeds(getDoc(ref));
+  await assertFails(updateDoc(ref, { createdAt: serverTimestamp() }));
+  await assertFails(deleteDoc(ref));
+  await assertFails(setDoc(doc(db, "customers", "receipt-owner", "operations", "operation-2"), { createdAt: "fake" }));
+  await assertFails(getDoc(doc(env.authenticatedContext("customer-b").firestore(),
+    "customers", "receipt-owner", "operations", "operation-1")));
+});

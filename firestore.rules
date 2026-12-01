@@ -49,7 +49,7 @@ service cloud.firestore {
     }
     match /admins/{uid} {
       // Self lookup is used to show/deny the UI; rights are enforced again on every product request.
-      allow get: if request.auth != null && request.auth.uid == uid;
+      allow get: if request.auth != null && request.auth.uid == uid && isAdmin();
       allow list, create, update, delete: if false;
     }
     match /products/{id} {
@@ -68,6 +68,56 @@ service cloud.firestore {
           && request.resource.data.recordedAt == request.time
           && existsAfter(/databases/$(database)/documents/products/$(id));
         allow update, delete: if false;
+      }
+    }
+    function ownsCustomer(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function customerProductId(id, value) {
+      return id.matches('[A-Za-z0-9_-]{1,128}') && value is string && value == id;
+    }
+    function cartSnapshotValid(s) {
+      return s is map
+        && s.keys().hasAll(['names', 'sku', 'priceAmount', 'priceCurrency', 'imageUrl'])
+        && s.keys().hasOnly(['names', 'sku', 'priceAmount', 'priceCurrency', 'imageUrl'])
+        && localized(s.names, 160, false)
+        && (s.sku == null || (s.sku is string && s.sku.size() <= 100))
+        && (s.priceAmount == null || (s.priceAmount is number && s.priceAmount >= 0 && s.priceAmount <= 999999999999.99))
+        && (s.priceCurrency == null || s.priceCurrency in ['UZS', 'USD', 'EUR'])
+        && (s.priceAmount == null || s.priceCurrency != null)
+        && s.imageUrl is string && s.imageUrl.size() <= 2048
+        && (s.imageUrl == '' || s.imageUrl.matches('(/[^/].*|https://[^/@\\s]+(/.*)?)'))
+        && !s.imageUrl.matches('.*\\\\.*') && !s.imageUrl.matches('.*[\\x00-\\x1f\\x7f].*');
+    }
+    match /customers/{uid} {
+      // No writable customer profile/role document. Auth owns the optional name.
+      allow read, write: if false;
+      match /favorites/{productId} {
+        allow read, delete: if ownsCustomer(uid);
+        allow create, update: if ownsCustomer(uid)
+          && request.resource.data.keys().hasAll(['productId', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['productId', 'updatedAt'])
+          && customerProductId(productId, request.resource.data.productId)
+          && request.resource.data.updatedAt == request.time;
+      }
+      match /cart/{productId} {
+        allow read, delete: if ownsCustomer(uid);
+        allow create, update: if ownsCustomer(uid)
+          && request.resource.data.keys().hasAll(['productId', 'quantity', 'snapshot', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['productId', 'quantity', 'snapshot', 'updatedAt'])
+          && customerProductId(productId, request.resource.data.productId)
+          && request.resource.data.quantity is int
+          && request.resource.data.quantity >= 1 && request.resource.data.quantity <= 1000000
+          && cartSnapshotValid(request.resource.data.snapshot)
+          && request.resource.data.updatedAt == request.time;
+      }
+      match /operations/{operationId} {
+        // Idempotency receipts contain no customer profile or product pricing.
+        allow get: if ownsCustomer(uid);
+        allow create: if ownsCustomer(uid) && operationId.matches('[A-Za-z0-9_-]{1,128}')
+          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt == request.time;
+        allow list, update, delete: if false;
       }
     }
     match /{document=**} {

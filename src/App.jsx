@@ -6,6 +6,12 @@ import {
 } from "lucide-react";
 import { subscribeCatalog } from "./lib/catalog.js";
 import { productImageUrl } from "./lib/productImage.js";
+import useCustomer from "./customer/useCustomer.js";
+import CustomerTools from "./customer/CustomerTools.jsx";
+import CustomerPages, { CustomerToast } from "./customer/CustomerPages.jsx";
+import AdminAccessGate from "./customer/AdminAccessGate.jsx";
+import getCustomerMessages from "./customer/messages.js";
+import { readCatalogCache, cachePublicCatalog } from "./customer/catalogCache.js";
 const AdminPage = lazy(() => import("./AdminPage.jsx"));
 
 const photos = {
@@ -236,7 +242,7 @@ function getPageFromHash() {
   const hash = window.location.hash || "#/";
   if (!hash.startsWith("#/")) return "home";
   const path = hash.slice(2).split("?")[0];
-  return ["catalog", "contacts", "about", "admin"].includes(path) ? path : "home";
+  return ["catalog", "contacts", "about", "admin", "favorites", "cart", "account"].includes(path) ? path : "home";
 }
 
 function BrandMark({ light = false }) {
@@ -287,21 +293,6 @@ function AssuranceSticker({ type }) {
   );
 }
 
-function readSavedFavorites() {
-  try {
-    const saved = window.localStorage.getItem("fotimaxon-favorites");
-    if (!saved) return [];
-    const parsed = JSON.parse(saved);
-    if (!Array.isArray(parsed)) return [];
-    return [...new Set(parsed.filter(id =>
-      (Number.isSafeInteger(id) && id > 0) ||
-      (typeof id === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(id))
-    ))];
-  } catch {
-    return [];
-  }
-}
-
 function App() {
   const [language, setLanguage] = useState(() => {
     try {
@@ -319,8 +310,9 @@ function App() {
   const [sortBy, setSortBy] = useState("newest");
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isProductClosing, setIsProductClosing] = useState(false);
-  const [favorites, setFavorites] = useState(readSavedFavorites);
-  const [catalogRecords, setCatalogRecords] = useState([]);
+  const customer = useCustomer();
+  const customerT = getCustomerMessages(language);
+  const [catalogRecords, setCatalogRecords] = useState(readCatalogCache);
   const [catalogLoadState, setCatalogLoadState] = useState("idle");
   const [menuOpen, setMenuOpen] = useState(false);
   const [mapChooserOpen, setMapChooserOpen] = useState(false);
@@ -381,26 +373,22 @@ function App() {
   }, [language]);
 
   useEffect(() => {
-    if (page !== "catalog") return undefined;
+    if (!["catalog", "favorites", "cart", "account"].includes(page)) return undefined;
     let active = true;
     let unsubscribe;
     setCatalogLoadState("loading");
     const fail = () => {
       if (!active) return;
-      setCatalogRecords([]);
       setCatalogLoadState("error");
     };
     subscribeCatalog((records) => {
         if (!active) return;
         setCatalogRecords(records);
+        cachePublicCatalog(records);
         setCatalogLoadState("ready");
       }, fail).then(stop => { if (active) unsubscribe = stop; else stop(); }).catch(fail);
     return () => { active = false; unsubscribe?.(); };
   }, [page]);
-
-  useEffect(() => {
-    try { window.localStorage.setItem("fotimaxon-favorites", JSON.stringify(favorites)); } catch {}
-  }, [favorites]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -555,8 +543,11 @@ function App() {
         <span className="product-label">{item.brand}</span>
         <span className="product-view">{t.details} <ArrowUpRight size={14} /></span>
       </button>
-      <button className={"favorite-button " + (favorites.includes(item.id) ? "is-favorite" : "")} onClick={() => toggleFilter(item.id, setFavorites)} aria-label={favorites.includes(item.id) ? "Remove from favorites" : "Add to favorites"}>
-        <Heart size={17} fill={favorites.includes(item.id) ? "currentColor" : "none"} />
+      <button className={"favorite-button " + (customer.isFavorite(item.id) ? "is-favorite" : "")}
+        onClick={() => customer.toggleFavorite(item)}
+        aria-label={customer.isFavorite(item.id) ? customerT.removeFavorite : customerT.addFavorite}
+        title={customer.isFavorite(item.id) ? customerT.remove : customerT.favorites}>
+        <Heart size={17} fill={customer.isFavorite(item.id) ? "currentColor" : "none"} />
       </button>
       <div className="catalog-product-meta"><span>{item.brand}</span><small>{typeLabel(item.type)}</small></div>
       <p className="product-price">{formatPrice(item)}</p>
@@ -566,6 +557,10 @@ function App() {
       </div>
       <div className="catalog-stones">{item.stones.map(stoneLabel).join(" · ")}</div>
       <div className="catalog-product-spec">{t.goldSpec} <span>·</span> {t.diamondSpec}</div>
+      <button type="button" className="customer-add-cart" onClick={() => customer.addToCart(item)}
+        disabled={catalogLoadState !== "ready"}>
+        {customerT.addCart || { ru: "В корзину", en: "Add to cart", uz: "Savatga qo‘shish" }[language]}
+      </button>
     </article>
   );
 
@@ -609,6 +604,8 @@ function App() {
           <a className={page === "contacts" ? "nav-active" : ""} href="#/contacts" onClick={(e) => { e.preventDefault(); goTo("contacts"); }}>{t.navContacts} <ArrowUpRight size={12} /></a>
         </nav>
         <div className="header-tools">
+          <CustomerTools language={language} favoriteCount={customer.favoriteCount} cartCount={customer.cartCount}
+            user={customer.user} onNavigate={goTo} />
           <div className="language-switcher" aria-label={t.language}>
             {["ru", "en", "uz"].map((lang) => (
               <button key={lang} className={language === lang ? "language-active" : ""} onClick={() => setLanguage(lang)} aria-pressed={language === lang}>{lang.toUpperCase()}</button>
@@ -754,9 +751,16 @@ function App() {
                 <div className="catalog-result-count"><span>{t.found} <strong>{filteredProducts.length}</strong> {t.products}</span>
                   {(selectedBrands.length > 0 || selectedStones.length > 0 || activeCategory !== "All" || searchQuery) && <button onClick={clearCatalogFilters}>{t.clear} <X size={13} /></button>}
                 </div>
+                {catalogLoadState === "error" && products.length > 0 && (
+                  <p className="customer-catalog-note" role="status">{{
+                    ru: "Показана сохранённая копия каталога. Актуальное наличие пока не подтверждено.",
+                    en: "Showing a saved catalog. Current availability cannot be confirmed.",
+                    uz: "Katalogning saqlangan nusxasi. Hozirgi mavjudlik hali tasdiqlanmagan."
+                  }[language]}</p>
+                )}
                 {catalogLoadState === "loading" ? (
                   <div className="catalog-empty catalog-api-state" role="status">{t.catalogLoading}</div>
-                ) : catalogLoadState === "error" ? (
+                ) : catalogLoadState === "error" && products.length === 0 ? (
                   <div className="catalog-empty catalog-api-state" role="alert"><h3>{t.catalogUnavailable}</h3></div>
                 ) : filteredProducts.length > 0 ? (
                   <div className="product-grid catalog-product-grid">{filteredProducts.map(renderProductCard)}</div>
@@ -824,9 +828,19 @@ function App() {
         </main>
       )}
 
+      {["favorites", "cart", "account"].includes(page) && (
+        <CustomerPages page={page} language={language} store={customer} products={products}
+          catalogState={catalogLoadState} renderProductCard={renderProductCard}
+          formatPrice={formatPrice} onNavigate={goTo} />
+      )}
+
+      <CustomerToast store={customer} language={language} />
+
       {page === "admin" && (
         <Suspense fallback={<main className="admin-page standalone-page" aria-busy="true" />}>
-          <AdminPage language={language} categories={Object.keys(categoryKeys)} typeLabel={typeLabel} />
+          <AdminAccessGate user={customer.user} language={language}>
+            <AdminPage language={language} categories={Object.keys(categoryKeys)} typeLabel={typeLabel} />
+          </AdminAccessGate>
         </Suspense>
       )}
 
@@ -838,7 +852,9 @@ function App() {
             <div className="mobile-menu-head"><BrandMark light /><button className="icon-button" onClick={() => setMenuOpen(false)} aria-label={t.close}><X /></button></div>
             <nav>
               {[
-                [t.navHome, "home"], [t.navCatalog, "catalog"], [t.navAbout, "about"], [t.navContacts, "contacts"]
+                [t.navHome, "home"], [t.navCatalog, "catalog"], [customerT.favorites, "favorites"],
+                [customerT.cart, "cart"], [customerT.account, "account"],
+                [t.navAbout, "about"], [t.navContacts, "contacts"]
               ].map(([label, route]) => <a key={route} href={"#/" + (route === "home" ? "" : route)} onClick={(e) => { e.preventDefault(); goTo(route); }}>{label}<ArrowUpRight size={18} /></a>)}
               <div className="mobile-language-switcher">{["ru", "en", "uz"].map((lang) => <button key={lang} className={language === lang ? "language-active" : ""} onClick={() => setLanguage(lang)}>{lang.toUpperCase()}</button>)}</div>
             </nav>
@@ -908,6 +924,11 @@ function App() {
               <div className="modal-product-specs"><span><Gem size={15} /> {t.modalGold}</span><span><Diamond size={15} /> {t.diamondSpec}</span><span><Sparkles size={15} /> {selectedProduct.stones.map(stoneLabel).join(", ")}</span></div>
               <div className="modal-divider" />
               <span className="modal-price">{formatPrice(selectedProduct)}</span>
+              <button type="button" className="button button-gold customer-modal-cart"
+                disabled={catalogLoadState !== "ready" || !products.some(item => String(item.id) === String(selectedProduct.id))}
+                onClick={() => customer.addToCart(selectedProduct)}>
+                {customerT.addCart || { ru: "В корзину", en: "Add to cart", uz: "Savatga qo‘shish" }[language]}
+              </button>
               <a href="https://t.me/fotimaxon_gold" target="_blank" rel="noreferrer" className="button button-gold">{t.modalRequest} <ArrowUpRight size={16} /></a>
             </div>
           </div>

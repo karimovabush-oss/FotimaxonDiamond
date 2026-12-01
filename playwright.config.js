@@ -23,7 +23,7 @@ export default defineConfig({
   workers: 2,
   reporter: "list",
   projects: [
-    { name: "site", testIgnore: ["admin-publish-workflow.spec.js", "admin-photo-upload.spec.js"] },
+    { name: "site", testIgnore: ["admin-publish-workflow.spec.js", "admin-photo-upload.spec.js", "customer-shopping.spec.js"] },
     // Run publication changes after the read-only catalog checks so both test
     // groups exercise the real collection without racing its product counts.
     {
@@ -35,6 +35,10 @@ export default defineConfig({
       name: "admin-upload", testMatch: "admin-photo-upload.spec.js",
       dependencies: ["admin-workflow"],
       use: { baseURL: "http://127.0.0.1:4176" }
+    },
+    {
+      name: "customer", testMatch: "customer-shopping.spec.js",
+      dependencies: ["admin-upload"]
     }
   ],
   use: {
