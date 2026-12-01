@@ -5,6 +5,7 @@ import {
   X, MapPin, Mail, Phone, MessageCircle, Clock3
 } from "lucide-react";
 import { subscribeCatalog } from "./lib/catalog.js";
+import { productImageUrl } from "./lib/productImage.js";
 const AdminPage = lazy(() => import("./AdminPage.jsx"));
 
 const photos = {
@@ -332,7 +333,7 @@ function App() {
     name: record.names?.[language] || record.names?.ru || "",
     type: record.category,
     stones: record.gemstones || [],
-    image: record.imageUrl,
+    image: productImageUrl(record.imageUrl),
     desc: record.descriptions || { ru: "", en: "", uz: "" }
   })), [catalogRecords, language]);
   const availableBrands = useMemo(() => [...new Set([...brands, ...products.map((item) => item.brand)])], [products]);

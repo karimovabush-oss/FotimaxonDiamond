@@ -36,6 +36,13 @@ async function requireAdmin(user = getFirebase().auth.currentUser) {
   return user;
 }
 
+// Recheck the role on the server before opening third-party upload UI.
+export async function verifyAdminAccess() {
+  const user = await requireAdmin();
+  if (getFirebase().auth.currentUser?.uid !== user.uid) throw new Error("ADMIN_REQUIRED");
+  return user.uid;
+}
+
 export function observeAdmin(onStatus) {
   if (!firebaseConfigured) {
     onStatus({ configured: false, authenticated: false });

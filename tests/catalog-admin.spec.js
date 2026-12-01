@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { fillProductBasics, openProductDetails, signInAdmin } from "./admin-helpers.js";
 
 test("brand naming, address and slogan stay localized in RU, EN and UZ", async ({ page }) => {
   const expected = {
@@ -54,41 +55,35 @@ test("map chooser is localized and fits a phone viewport", async ({ page }) => {
 });
 
 test("Firebase admin login, create, edit, stock and publication changes preserve the catalog", async ({ page }) => {
-  await page.goto("/#/admin");
-  await expect(page.getByRole("heading", { name: "Вход администратора" })).toBeVisible();
-  await page.getByLabel("Email", { exact: true }).fill(process.env.PLAYWRIGHT_ADMIN_USERNAME);
-  await page.getByLabel("Пароль").fill(process.env.PLAYWRIGHT_ADMIN_PASSWORD);
-  await page.getByRole("button", { name: "Войти", exact: true }).click();
-  await expect(page.locator(".admin-workspace")).toBeVisible();
+  await signInAdmin(page);
   await expect(page.locator(".admin-product-row")).toHaveCount(12);
   await page.getByRole("button", { name: "Добавить изделие" }).click();
+  await fillProductBasics(page, { name: "TEST UI — draft", sku: "TEST-UI-001" });
+  await openProductDetails(page);
   for (const language of ["RU", "EN", "UZ"]) {
     await page.getByLabel(`Название — ${language}`).fill("UI test — draft");
     await page.getByLabel(`Характеристики — ${language}`).fill("Test specification");
   }
   await page.getByLabel("Бренд", { exact: true }).fill("Test fixture");
-  await page.getByLabel("Категория", { exact: true }).selectOption("Chains");
-  await page.getByLabel("URL фотографии").fill("/images/dubai-ring.webp");
-  await page.getByLabel("Порядок показа").fill("99");
-  await page.getByRole("button", { name: "Сохранить", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText("Изменения сохранены.");
+  await page.getByRole("button", { name: "Сохранить как черновик", exact: true }).click();
+  await expect(page.locator(".admin-notice")).toHaveText("Изделие сохранено как черновик.");
   const created = page.locator(".admin-product-row").filter({ hasText: "UI test — draft" });
   await expect(created).toContainText("Скрыто");
-  await created.getByRole("button", { name: "Редактировать" }).click();
-  await page.getByLabel("Наличие", { exact: true }).selectOption("out_of_stock");
-  await page.getByLabel(/Публикация/).check();
+  await created.getByRole("button", { name: "Изменить", exact: true }).click();
+  await page.getByLabel(/^Наличие/).selectOption("out_of_stock");
   await page.getByRole("button", { name: "Сохранить", exact: true }).click();
   await expect(created).toContainText("Нет в наличии");
+  await created.getByRole("button", { name: "Опубликовать", exact: true }).click();
   await expect(created).toContainText("Опубликовано");
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Вход администратора" })).toBeVisible();
-  await page.getByLabel("Email", { exact: true }).fill(process.env.PLAYWRIGHT_ADMIN_USERNAME);
-  await page.getByLabel("Пароль").fill(process.env.PLAYWRIGHT_ADMIN_PASSWORD);
-  await page.getByRole("button", { name: "Войти", exact: true }).click();
+  await signInAdmin(page);
   await expect(created).toContainText("Нет в наличии");
-  await created.getByRole("button", { name: "Редактировать" }).click();
+  await created.getByRole("button", { name: "Изменить", exact: true }).click();
+  await expect(page.locator(".admin-details")).not.toHaveAttribute("open", "");
+  await openProductDetails(page);
   await expect(page.getByLabel("Характеристики — UZ")).toHaveValue("Test specification");
-  await expect(page.getByLabel("Порядок показа")).toHaveValue("99");
+  await expect(page.getByLabel("Бренд", { exact: true })).toHaveValue("Test fixture");
+  await expect(page.getByLabel("Порядок показа")).toHaveCount(0);
   await page.locator(".admin-form-actions").getByRole("button", { name: "Отмена", exact: true }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
