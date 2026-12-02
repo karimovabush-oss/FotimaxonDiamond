@@ -1,0 +1,30 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "pw48XwIENxc3o9p1HL46Y"
+uri = "file://generated-artifacts/image-quality/footer-1440-2x.png"
+type = "image"
+title = "Preview — footer desktop 2×"
+description = "Локальный Preview после подключения исходного PNG логотипа 1254×1254."
+logical_id = "822b47b2-58d4-4114-a22d-467aa6c01006"
+content_hash = "sha256:a683a17be5fdb30d4c622b71c9ca3a20e3b8e5df27ff1646746338ef6c3e416c"
+size = 319421
+mtime_ms = 1796235817364
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:5f8efb75-fb07-4d6e-a0c4-eaa7e4901246/822b47b2-58d4-4114-a22d-467aa6c01006/6e77fae9-3f35-496d-9b4b-c4ece2c9cea5"
+storage_version_token = "1796235925560714"
+content_type = "image/png"
+
+[[outputs]]
+id = "11_AJ6-FgOM-Mxw5sG7lK"
+uri = "file://generated-artifacts/image-quality/footer-390-2x.png"
+type = "image"
+title = "Preview — footer mobile 2×"
+description = "Локальный Preview на мобильной ширине с исходным PNG логотипа."
+logical_id = "b7339104-bc38-457e-90e7-13a5c2f183f8"
+content_hash = "sha256:6aca95ec536844b42dc6b4f839f69bda210e2ac079f714be8b99976d57aa3646"
+size = 296482
+mtime_ms = 1796235819588
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:5f8efb75-fb07-4d6e-a0c4-eaa7e4901246/b7339104-bc38-457e-90e7-13a5c2f183f8/3788ffac-dc9f-4d3a-b997-6b5c4391fd3e"
+storage_version_token = "1796235927554462"
+content_type = "image/png"

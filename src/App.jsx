@@ -570,7 +570,7 @@ function App() {
   const renderFooter = () => (
     <footer className="site-footer">
       <div className="footer-top">
-        <div className="footer-brand"><a className="footer-brand-logo-link" href="#/" aria-label="Fotimaxon Diamond — home"><img className="footer-brand-logo" src="/brand-full.webp" alt="Fotimaxon Diamond — Timeless Beauty, Eternal Brilliance" width="180" height="180" loading="lazy" decoding="async" /></a><p>{t.footerTag}</p></div>
+        <div className="footer-brand"><a className="footer-brand-logo-link" href="#/" aria-label="Fotimaxon Diamond — home"><img className="footer-brand-logo" src="/brand-full.png" alt="Fotimaxon Diamond — Timeless Beauty, Eternal Brilliance" width="1254" height="1254" loading="lazy" decoding="async" /></a><p>{t.footerTag}</p></div>
         <div className="footer-nav"><span>{t.footerNav}</span>
           <a href="#/" onClick={(e) => { e.preventDefault(); goTo("home"); }}>{t.navHome}</a>
           <a href="#/catalog" onClick={(e) => { e.preventDefault(); goTo("catalog"); }}>{t.navCatalog}</a>
