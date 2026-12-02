@@ -1,6 +1,25 @@
 import { expect } from "@playwright/test";
 
+const routedPhotoPages = new WeakSet();
+const onePixelPng = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/q4kAAAAASUVORK5CYII=",
+  "base64"
+);
+
+export async function stubProductPhotoRequests(page) {
+  if (routedPhotoPages.has(page)) return;
+  routedPhotoPages.add(page);
+  await page.route("https://images.example.test/**", async route => {
+    if (new URL(route.request().url()).pathname.includes("broken")) {
+      await route.abort();
+      return;
+    }
+    await route.fulfill({ status: 200, contentType: "image/png", body: onePixelPng });
+  });
+}
+
 export async function signInAdmin(page) {
+  await stubProductPhotoRequests(page);
   await page.goto("/#/admin");
   await page.getByLabel("Email", { exact: true }).fill(process.env.PLAYWRIGHT_ADMIN_USERNAME);
   await page.getByLabel("Пароль", { exact: true }).fill(process.env.PLAYWRIGHT_ADMIN_PASSWORD);
@@ -16,14 +35,17 @@ export async function openProductDetails(page) {
   if (!(await details.evaluate(element => element.open))) await details.locator("summary").click();
 }
 
-export async function fillProductBasics(page, { name, sku, price = "1250" }) {
+export async function fillProductBasics(page, {
+  name, sku, price = "1250", photoUrl = "https://images.example.test/products/test-photo.png"
+}) {
   const form = page.locator(".admin-product-form");
   await form.getByLabel(/^Название — RU/).fill(name);
   await form.getByLabel(/^Категория/).selectOption("Chains");
   await form.getByLabel(/^Артикул/).fill(sku);
   await form.getByLabel(/^Цена/).fill(price);
   await form.getByLabel(/^Валюта/).selectOption("USD");
-  const photoDetails = form.locator(".admin-photo-input__details");
-  if (!(await photoDetails.evaluate(element => element.open))) await photoDetails.locator("summary").click();
-  await form.getByLabel(/^Ссылка на фотографию/).fill("/images/dubai-ring.webp");
+  await form.getByLabel(/^Ссылка на фотографию/).fill(photoUrl);
+  if (photoUrl) {
+    await expect(form.locator(".admin-photo-url-status[data-state='loaded']")).toBeVisible();
+  }
 }

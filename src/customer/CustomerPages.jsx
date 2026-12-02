@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Check, ChevronDown, Heart, LoaderCircle, LockKeyhole, MessageCircle, Minus, Plus, ShoppingBag, Trash2, UserRound, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Heart, ImageOff, LoaderCircle, LockKeyhole, MessageCircle, Minus, Plus, ShoppingBag, Trash2, UserRound } from "lucide-react";
 import { buildInquiry, cartTotals, formatMinor, resolveCart } from "./shoppingData.js";
 import getCustomerMessages, { customerErrorMessage } from "./messages.js";
+import { productImageUrl } from "../lib/productImage.js";
 import "./customer.css";
 
 const TELEGRAM_URL = "https://t.me/fotimaxon_gold";
@@ -20,16 +21,6 @@ function SyncNotice({ store, t }) {
       {store.user && ["error", "unavailable"].includes(state) && <button type="button" className="customer-text-button" onClick={store.retrySync}>{t.retry}</button>}
     </div>
   );
-}
-
-export function CustomerToast({ store, language }) {
-  const t = getCustomerMessages(language);
-  const text = t.toast[store.toast?.key] || (store.storageUnavailable ? t.toast.storageUnavailable : "");
-  if (!text) return null;
-  return <div className="customer-toast" role="status" aria-live="polite">
-    <span>{text}</span>
-    {store.toast && <button type="button" onClick={store.dismissToast} aria-label={t.dismiss}><X size={17} /></button>}
-  </div>;
 }
 
 function EmptyState({ icon: Icon, title, copy, action }) {
@@ -119,13 +110,15 @@ function CartPage({ language, store, products = [], catalogState, formatPrice, o
               <section className="customer-cart-list" aria-label={t.cartTitle}>
                 {rows.map((row) => {
                   const title = displayName(row, language) || t.unavailable;
-                  const image = row.product ? (row.product.image || row.product.imageUrl || "") : (row.snapshot?.imageUrl || "");
+                  const image = productImageUrl(row.product?.image || row.product?.imageUrl || row.snapshot?.imageUrl || "");
                   const priced = row.product || row.snapshot;
                   const price = priced?.priceAmount != null && priced?.priceCurrency
                     ? (formatPrice ? formatPrice(priced) : t.priceRequest)
                     : t.priceRequest;
                   return <article className={`customer-cart-row${row.available ? "" : " is-unverified"}`} key={String(row.productId)}>
-                    <div className="customer-cart-photo">{image ? <img src={image} alt="" /> : <span aria-hidden="true"><ShoppingBag size={22} /></span>}</div>
+                    <div className="customer-cart-photo">{image
+                      ? <img src={image} alt="" width="160" height="160" loading="lazy" decoding="async" />
+                      : <span role="img" aria-label={t.photoUnavailable}><ImageOff size={22} aria-hidden="true" /></span>}</div>
                     <div className="customer-cart-copy">
                       <span className="customer-item-kicker">{t.item}</span>
                       <h2>{title}</h2>

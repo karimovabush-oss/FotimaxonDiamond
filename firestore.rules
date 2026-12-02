@@ -38,7 +38,8 @@ service cloud.firestore {
         && (p.priceCurrency == null || p.priceCurrency in ['UZS', 'USD', 'EUR'])
         && (p.priceAmount == null || p.priceCurrency != null)
         && p.imageUrl is string && p.imageUrl.size() <= 2048
-        && p.imageUrl.matches('(/[^/].*|https://[^/@\\s]+(/.*)?)')
+        && ((p.imageUrl == '' && p.published == false)
+          || p.imageUrl.matches('(/[^/].*|https://[^/@\\s]+(/.*)?)'))
         && !p.imageUrl.matches('.*\\\\.*')
         && !p.imageUrl.matches('.*[\\x00-\\x1f\\x7f].*')
         && validStones(p.gemstones)

@@ -3,8 +3,12 @@ import { initializeTestEnvironment } from "@firebase/rules-unit-testing";
 import { doc, updateDoc } from "firebase/firestore";
 import getCustomerMessages from "../src/customer/messages.js";
 import { cartTotals, formatMinor } from "../src/customer/shoppingData.js";
+import { stubProductPhotoRequests } from "./admin-helpers.js";
 
 test.describe.configure({ mode: "default" });
+test.beforeEach(async ({ page }) => {
+  await stubProductPhotoRequests(page);
+});
 let fixtureEnvironment;
 const password = () => process.env.PLAYWRIGHT_ADMIN_PASSWORD;
 const card = page => page.locator(".catalog-product-card");
@@ -25,8 +29,8 @@ async function ready(page) {
 }
 async function cloud(page) {
   return page.evaluate(async () => {
-    const { getFirebase } = await import("/src/lib/firebase.js");
-    return (await import("/src/customer/firebaseCustomer.js")).loadCustomer(getFirebase().auth.currentUser.uid);
+    const { getFirebaseAuth } = await import("/src/lib/firebaseAuth.js");
+    return (await import("/src/customer/firebaseCustomer.js")).loadCustomer(getFirebaseAuth().currentUser.uid);
   });
 }
 async function changeFixture(id, fields) {

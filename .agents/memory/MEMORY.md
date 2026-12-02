@@ -2,6 +2,7 @@
 - [Статус материалов каталога](catalog-content-status.md) — Владелец пока оставил товары демонстрационными; новые подборки не означают подтверждение ассортимента.
 - [Firebase-архитектура](firebase-architecture.md) — Spark Auth/Firestore вместо Render API/PostgreSQL; админка на том же сайте, без платной инфраструктуры.
 - [Firebase SDK в тестах](firebase-sdk-testing.md) — compat-регистрация требует одного app singleton, а не только совместимого peer major.
+- [Общий listener каталога](firebase-catalog-listener.md) — отделяй публичный Firestore-каталог от Auth, чтобы вход покупателя не перезапускал product query.
 - [Границы Firestore Rules](firestore-rule-validation.md) — проверять допустимый максимум данных: лимит выражений может отклонять корректные записи.
 - [Кабинет сотрудника](admin-employee-experience.md) — сотрудники работают с телефона; русский рабочий интерфейс без требований знать Firebase и инфраструктуру.
 - [Клиентский подбор изделий](customer-experience.md) — гостевой доступ, минимальный аккаунт без admin-роли; корзина готовит заявку в Telegram, не оплату.

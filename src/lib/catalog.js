@@ -4,6 +4,6 @@ const demoMode = import.meta.env.DEV && import.meta.env.VITE_CATALOG_ADAPTER ===
 export async function subscribeCatalog(onProducts, onError) {
   const adapter = demoMode
     ? await import("./previewCatalog.js")
-    : await import("./firebaseCatalog.js");
+    : await import("./firebaseCatalogPublic.js");
   return adapter.subscribeCatalog(onProducts, onError);
 }

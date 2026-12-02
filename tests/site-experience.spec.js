@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { stubProductPhotoRequests } from "./admin-helpers.js";
+
+test.beforeEach(async ({ page }) => {
+  await stubProductPhotoRequests(page);
+});
 
 test("all routes and languages render without runtime errors", async ({ page }) => {
   const errors = [];
@@ -188,6 +193,7 @@ test("mobile filters expand and dialogs support Escape", async ({ page }) => {
 test("mobile navigation and language controls preserve contacts", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/#/");
+  await expect(page.locator(".site-header .language-switcher")).toBeHidden();
   await page.locator(".mobile-menu-button").click();
   await expect(page.locator(".mobile-menu-overlay")).toBeVisible();
   await page.locator(".mobile-language-switcher button").filter({ hasText: "EN" }).click();

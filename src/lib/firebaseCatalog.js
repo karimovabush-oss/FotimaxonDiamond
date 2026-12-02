@@ -1,9 +1,9 @@
 import {
-  collection, doc, getDocFromServer, getDocsFromServer, onSnapshot,
-  query, serverTimestamp, where, writeBatch
+  collection, doc, getDocFromServer, getDocsFromServer, serverTimestamp, writeBatch
 } from "firebase/firestore";
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { firebaseConfigured, getFirebase } from "./firebase.js";
+import { getFirebaseAuth } from "./firebaseAuth.js";
 import { productInputSchema } from "../../shared/productSchema.js";
 
 const sortProducts = products => products.sort((a, b) =>
@@ -16,19 +16,7 @@ const records = snapshot => sortProducts(snapshot.docs.map(item => {
   return { ...item.data(), id };
 }));
 
-export function subscribeCatalog(onProducts, onError) {
-  if (!firebaseConfigured) {
-    onError(new Error("FIREBASE_NOT_CONFIGURED"));
-    return () => {};
-  }
-  const { db } = getFirebase();
-  // Rules are not filters: constrain the query to exactly the public subset.
-  return onSnapshot(query(collection(db, "products"),
-    where("published", "==", true), where("availability", "==", "in_stock")
-  ), snapshot => onProducts(records(snapshot)), onError);
-}
-
-async function requireAdmin(user = getFirebase().auth.currentUser) {
+async function requireAdmin(user = getFirebaseAuth().currentUser) {
   if (!user) throw new Error("ADMIN_REQUIRED");
   const { db } = getFirebase();
   const access = await getDocFromServer(doc(db, "admins", user.uid));
@@ -39,7 +27,7 @@ async function requireAdmin(user = getFirebase().auth.currentUser) {
 // Recheck the role on the server before opening third-party upload UI.
 export async function verifyAdminAccess() {
   const user = await requireAdmin();
-  if (getFirebase().auth.currentUser?.uid !== user.uid) throw new Error("ADMIN_REQUIRED");
+  if (getFirebaseAuth().currentUser?.uid !== user.uid) throw new Error("ADMIN_REQUIRED");
   return user.uid;
 }
 
@@ -50,7 +38,7 @@ export function observeAdmin(onStatus) {
   }
   let auth;
   try {
-    ({ auth } = getFirebase());
+    auth = getFirebaseAuth();
   } catch {
     onStatus({ configured: false, authenticated: false, unavailable: true });
     return () => {};
@@ -73,7 +61,7 @@ export function observeAdmin(onStatus) {
 }
 
 export async function loginAdmin(email, password) {
-  const { auth } = getFirebase();
+  const auth = getFirebaseAuth();
   try {
     const result = await signInWithEmailAndPassword(auth, email, password);
     await requireAdmin(result.user);
@@ -84,7 +72,7 @@ export async function loginAdmin(email, password) {
 }
 
 export async function logoutAdmin() {
-  await signOut(getFirebase().auth);
+  await signOut(getFirebaseAuth());
 }
 
 export async function loadAdminProducts() {
@@ -96,7 +84,8 @@ export async function saveAdminProduct(id, input) {
   await requireAdmin();
   const validation = productInputSchema.safeParse(input);
   if (!validation.success) throw Object.assign(new Error("VALIDATION_ERROR"), { code: "VALIDATION_ERROR" });
-  const { db, auth } = getFirebase();
+  const { db } = getFirebase();
+  const auth = getFirebaseAuth();
   const ref = id ? doc(db, "products", String(id)) : doc(collection(db, "products"));
   const batch = writeBatch(db);
   const data = { ...validation.data, updatedAt: serverTimestamp() };

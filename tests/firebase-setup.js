@@ -29,12 +29,22 @@ export default async function setup() {
         await setDoc(doc(db, "products", item.id === 12 ? "fixture-string-id" : String(item.id)), {
           names: { ru: item.name, en: item.name, uz: item.name },
           descriptions: item.desc, brand: item.brand, category: item.type,
-          sku: null, priceAmount: null, priceCurrency: null, imageUrl: item.image,
+          sku: null, priceAmount: null, priceCurrency: null,
+          imageUrl: `https://images.example.test/products/fixture-${item.id}.png`,
           gemstones: item.stones, characteristics: { ru: "", en: "", uz: "" },
           availability: "in_stock", published: true, sortOrder: item.id,
           createdAt: Timestamp.fromMillis(0), updatedAt: Timestamp.fromMillis(0)
         });
       }
+      await setDoc(doc(db, "products", "TEST-broken-photo-prefill"), {
+        names: { ru: "TEST Сломанная ссылка", en: "TEST Broken link", uz: "TEST Buzilgan havola" },
+        descriptions: { ru: "", en: "", uz: "" }, brand: "Test fixture", category: "Chains",
+        sku: "TEST-BROKEN-PHOTO-PREFILL", priceAmount: null, priceCurrency: null,
+        imageUrl: "https://images.example.test/products/broken-photo.png",
+        gemstones: [], characteristics: { ru: "", en: "", uz: "" },
+        availability: "in_stock", published: false, sortOrder: 99,
+        createdAt: Timestamp.fromMillis(0), updatedAt: Timestamp.fromMillis(0)
+      });
     });
   } finally {
     await env.cleanup();

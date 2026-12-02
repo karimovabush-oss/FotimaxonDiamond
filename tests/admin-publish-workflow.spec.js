@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { fillProductBasics, openProductDetails, signInAdmin } from "./admin-helpers.js";
+import { fillProductBasics, openProductDetails, signInAdmin, stubProductPhotoRequests } from "./admin-helpers.js";
 
 // Ordered execution avoids public-product count races, but independent tests
 // should still run if a preceding check fails.
@@ -12,6 +12,7 @@ test("admin publishes and hides an item while the anonymous catalog updates live
   });
   try {
     const publicPage = await visitor.newPage();
+    await stubProductPhotoRequests(publicPage);
     await publicPage.goto("/#/catalog");
     await expect(publicPage.locator(".product-card")).toHaveCount(12);
     await signInAdmin(page);
@@ -108,7 +109,8 @@ test("phone cabinet validates a draft, searches, filters and reversibly changes 
     await page.getByLabel(/^Ссылка на фотографию/).fill("javascript:alert(1)");
     await page.getByRole("button", { name: "Сохранить как черновик", exact: true }).tap();
     await expect(page.locator(".admin-error")).toContainText("HTTPS");
-    await page.getByLabel(/^Ссылка на фотографию/).fill("/images/dubai-ring.webp");
+    await page.getByLabel(/^Ссылка на фотографию/).fill("https://images.example.test/products/mobile-replacement.png");
+    await expect(page.locator(".admin-photo-url-status[data-state='loaded']")).toBeVisible();
     await page.getByRole("button", { name: "Сохранить как черновик", exact: true }).tap();
     await expect(page.locator(".admin-notice")).toContainText("черновик");
     await expect(page.locator(".admin-product-row")).toHaveCount(originalCount + 1);
@@ -186,6 +188,8 @@ test("published legacy item requires confirmation before saving as a draft and c
   const name = await row.locator(".admin-product-row-copy strong").innerText();
   const record = page.locator(".admin-product-row").filter({ hasText: name });
   await row.getByRole("button", { name: "Изменить", exact: true }).click();
+  await expect(page.locator("#product-photo-url"))
+    .toHaveValue("https://images.example.test/products/fixture-1.png");
   await page.getByRole("button", { name: "Сохранить как черновик", exact: true }).click();
   await expect(page.getByRole("alertdialog")).toBeVisible();
   await page.keyboard.press("Escape");

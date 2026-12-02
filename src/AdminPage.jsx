@@ -6,16 +6,18 @@ import {
 import {
   observeAdmin, loginAdmin, logoutAdmin, loadAdminProducts, saveAdminProduct
 } from "./lib/firebaseCatalog.js";
-import { productInputSchema } from "../shared/productSchema.js";
+import { getProductImageUrlIssue, isPublicProductImageUrl, productInputSchema } from "../shared/productSchema.js";
 import {
   CATEGORY_LABELS, EMPTY_FORM, formFromProduct, makeProductInput,
   validateProductForm
 } from "./admin/productForm.js";
 import { adminMessages } from "./admin/messages.js";
+import { getPhotoUrlMessages } from "./admin/photoUrlMessages.js";
+import { verifyProductImage } from "./admin/verifyProductImage.js";
 import ConfirmDialog from "./admin/ConfirmDialog.jsx";
 import FieldError from "./admin/FieldError.jsx";
 import Photo from "./admin/Photo.jsx";
-import ProductPhotoInput from "./admin/ProductPhotoInput.jsx";
+import ProductPhotoUrlField from "./admin/ProductPhotoUrlField.jsx";
 import "./admin/admin.css";
 
 const currencies = ["UZS", "USD", "EUR"];
@@ -34,6 +36,7 @@ function formatPrice(product) {
 export default function AdminPage({ language = "ru", categories = [], typeLabel }) {
   const [status, setStatus] = useState(null);
   const t = status?.authenticated ? adminMessages.ru : (adminMessages[language] || adminMessages.ru);
+  const photoText = getPhotoUrlMessages(language);
   const stringsRef = useRef(t);
   stringsRef.current = t;
   const [email, setEmail] = useState("");
@@ -48,8 +51,8 @@ export default function AdminPage({ language = "ru", categories = [], typeLabel 
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   const [saving, setBusy] = useState(false);
-  const [photoBusy, setPhotoBusy] = useState(false);
-  const busy = saving || photoBusy;
+  const [photoVerification, setPhotoVerification] = useState({ url: "", status: "empty" });
+  const busy = saving;
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadingProducts, setLoadingProducts] = useState(false);
   const [dialog, setDialog] = useState(null);
@@ -98,7 +101,7 @@ export default function AdminPage({ language = "ru", categories = [], typeLabel 
         setFormOpen(false);
         setDialog(null);
         setBusy(false);
-        setPhotoBusy(false);
+        setPhotoVerification({ url: "", status: "empty" });
         setError(next.denied ? stringsRef.current.accessDenied : "");
         return;
       }
@@ -140,6 +143,9 @@ export default function AdminPage({ language = "ru", categories = [], typeLabel 
   }, [products, search, filter]);
 
   function clearMessages() { setNotice(""); setError(""); }
+  const onPhotoStatusChange = useCallback((url, photoStatus) => {
+    setPhotoVerification({ url, status: photoStatus });
+  }, []);
   function scrollToForm() {
     const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     requestAnimationFrame(() => formRef.current?.scrollIntoView({
@@ -152,11 +158,13 @@ export default function AdminPage({ language = "ru", categories = [], typeLabel 
   }
   function startCreate() {
     clearMessages(); setEditingId(null); setForm({ ...EMPTY_FORM });
+    setPhotoVerification({ url: "", status: "empty" });
     setFormOpen(true); setFormMode("published"); setFieldErrors({}); setDetailsOpen(false);
     scrollToForm();
   }
   function startEdit(product) {
     clearMessages(); setEditingId(product.id); setForm(formFromProduct(product));
+    setPhotoVerification({ url: String(product.imageUrl || "").trim(), status: "loading" });
     setFormOpen(true); setFormMode("published"); setFieldErrors({}); setDetailsOpen(false);
     scrollToForm();
   }
@@ -172,6 +180,7 @@ export default function AdminPage({ language = "ru", categories = [], typeLabel 
   }
   function closeForm() {
     setFormOpen(false); setEditingId(null); setForm({ ...EMPTY_FORM }); setFieldErrors({});
+    setPhotoVerification({ url: "", status: "empty" });
     setError(""); setNotice("");
   }
   function requestCloseForm() {
@@ -189,8 +198,17 @@ export default function AdminPage({ language = "ru", categories = [], typeLabel 
     const original = editingId == null ? EMPTY_FORM : formFromProduct(products.find(p => p.id === editingId) || {});
     return JSON.stringify(form) !== JSON.stringify(original);
   }
-  function validate(mode) {
-    const next = validateProductForm(form, { isNew: editingId == null, mode, editingId });
+  function validate(mode, published) {
+    const next = validateProductForm(form, { isNew: editingId == null, mode, published, editingId });
+    const photoUrl = form.imageUrl.trim();
+    if (photoUrl && isPublicProductImageUrl(photoUrl) &&
+        (photoVerification.url !== photoUrl || photoVerification.status !== "loaded")) {
+      const photoError = photoVerification.url === photoUrl && photoVerification.status === "error"
+        ? photoText.loadError : photoText.checking;
+      next.errors.imageUrl = photoError;
+      next.message ||= photoError;
+      next.ok = false;
+    }
     setFieldErrors(next.errors);
     if (next.message) setError(next.message);
     return next;
@@ -199,15 +217,17 @@ export default function AdminPage({ language = "ru", categories = [], typeLabel 
   async function persist(mode) {
     if (busy) return;
     setError("");
-    const validated = validate(mode);
+    const existing = products.find(p => p.id === editingId);
+    const published = mode === "draft" ? false : (editingId == null ? true : Boolean(existing?.published));
+    const validated = validate(mode, published);
     if (!validated.ok) {
       focusInvalidField();
       return;
     }
     const input = makeProductInput(form, {
-      existing: products.find(p => p.id === editingId),
+      existing,
       isNew: editingId == null,
-      published: mode === "draft" ? false : (editingId == null ? true : Boolean(products.find(p => p.id === editingId)?.published))
+      published
     });
     const checked = productInputSchema.safeParse(input);
     if (!checked.success) {
@@ -250,11 +270,12 @@ export default function AdminPage({ language = "ru", categories = [], typeLabel 
     } else persist(mode);
   }
 
-  async function changeProduct(product, changes, successMessage) {
+  async function changeProduct(product, changes, successMessage, preflight) {
     if (busy) return;
     const session = sessionRef.current;
     setBusy(true); setError(""); setNotice("");
     try {
+      if (preflight && !(await preflight())) return;
       const next = { ...product, ...changes };
       const input = {
         names: next.names, descriptions: next.descriptions, brand: next.brand,
@@ -295,7 +316,20 @@ export default function AdminPage({ language = "ru", categories = [], typeLabel 
       });
       return;
     }
-    changeProduct(product, { published }, t.visibilitySaved);
+    const preflight = published ? async () => {
+      const issue = getProductImageUrlIssue(product.imageUrl);
+      if (issue) {
+        setError(issue === "private" ? photoText.publicOnly
+          : issue === "missing" ? photoText.required : photoText.invalid);
+        return false;
+      }
+      if (!(await verifyProductImage(product.imageUrl))) {
+        setError(photoText.loadError);
+        return false;
+      }
+      return true;
+    } : undefined;
+    changeProduct(product, { published }, t.visibilitySaved, preflight);
   }
 
   async function submitLogin(event) {
@@ -400,13 +434,14 @@ export default function AdminPage({ language = "ru", categories = [], typeLabel 
               <fieldset className="admin-form-lock" disabled={saving}>
               <div className="admin-form-layout">
                 <div className="admin-form-fields">
-                  <ProductPhotoInput
+                  <ProductPhotoUrlField
                     key={editingId ?? "new-product"}
                     value={form.imageUrl}
                     onChange={url => updateField("imageUrl", url)}
+                    onStatusChange={onPhotoStatusChange}
+                    messages={photoText}
                     disabled={saving}
                     error={fieldErrors.imageUrl}
-                    onBusyChange={setPhotoBusy}
                   />
                   <label className="admin-field admin-field--wide">{t.nameRu}
                     <input aria-label={t.nameRu} value={form.names.ru} onChange={event => updateLocalized("names", "ru", event.target.value)}
@@ -487,7 +522,12 @@ export default function AdminPage({ language = "ru", categories = [], typeLabel 
 
                 <aside className="admin-preview">
                   <div className="admin-preview-heading"><span>{t.preview}</span><small>{t.previewHint}</small></div>
-                  <Photo src={form.imageUrl} alt={t.imageUnavailable} className="admin-preview-photo" />
+                  <Photo
+                    src={photoVerification.url === form.imageUrl.trim() && photoVerification.status === "loaded"
+                      ? form.imageUrl : ""}
+                    alt={t.imageUnavailable}
+                    className="admin-preview-photo"
+                  />
                   <div className="admin-preview-copy">
                     <span>{displayCategory || t.category}</span>
                     <strong>{name || t.nameRu}</strong>

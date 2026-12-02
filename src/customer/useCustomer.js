@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { observeCustomer, customerAuthAction, customerLogout, loadCustomer,
-  commitCustomerOperation, firebaseConfigured } from "./firebaseCustomer.js";
+import { firebaseConfigured } from "../lib/firebaseConfig.js";
 import { FAVORITES_KEY, CART_KEY, applyShoppingOperation, emptyShopping,
   normalizeShopping, operationId, photoSnapshot, validId } from "./shoppingData.js";
 
@@ -21,7 +20,7 @@ function pending(uid) {
       ["favorite", "add", "quantity", "remove", "clear", "import"].includes(op.type)).slice(0, 500) : [];
   } catch { return []; }
 }
-export default function useCustomer() {
+export default function useCustomer(backendEnabled = false) {
   const [data, setData] = useState(readGuest);
   const [user, setUser] = useState(null);
   const [syncState, setSyncState] = useState("guest");
@@ -33,6 +32,31 @@ export default function useCustomer() {
   const version = useRef(null);
   const mounted = useRef(true);
   const toastTimer = useRef();
+  const backendRef = useRef(null);
+  const backendPromise = useRef(null);
+  const observerRef = useRef(null);
+  const backendStarting = useRef(false);
+
+  function getBackend() {
+    if (!firebaseConfigured) {
+      return Promise.reject(Object.assign(new Error("Firebase is not configured"), {
+        code: "customer/not-configured"
+      }));
+    }
+    if (backendRef.current) return Promise.resolve(backendRef.current);
+    if (!backendPromise.current) {
+      backendPromise.current = import("./firebaseCustomer.js")
+        .then(api => {
+          backendRef.current = api;
+          return api;
+        })
+        .catch(error => {
+          backendPromise.current = null;
+          throw error;
+        });
+    }
+    return backendPromise.current;
+  }
 
   function stored(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); return true; }
@@ -67,12 +91,13 @@ export default function useCustomer() {
     ctx.busy = true;
     setSyncState("syncing"); setSyncError(null);
     try {
+      const backend = await getBackend();
       // Verify server access before importing or replaying any private outbox.
-      await timeout(loadCustomer(ctx.uid));
+      await timeout(backend.loadCustomer(ctx.uid));
       while (ctx.active) {
         while (ctx.queue.length && ctx.active) {
           const op = ctx.queue[0];
-          await timeout(commitCustomerOperation(ctx.uid, op));
+          await timeout(backend.commitCustomerOperation(ctx.uid, op));
           if (!ctx.active) return;
           ctx.queue.shift();
           stored(privateKey(ctx.uid), ctx.queue);
@@ -82,7 +107,7 @@ export default function useCustomer() {
           }
         }
         if (!ctx.active) return;
-        const cloud = await timeout(loadCustomer(ctx.uid));
+        const cloud = await timeout(backend.loadCustomer(ctx.uid));
         if (!ctx.active) return;
         if (ctx.queue.length) continue;
         show(ctx, cloud); setSyncState("ready"); break;
@@ -97,37 +122,49 @@ export default function useCustomer() {
   const pumpRef = useRef(pump); pumpRef.current = pump;
   useEffect(() => {
     mounted.current = true;
-    const unsubscribe = observeCustomer(nextUser => {
-      if (!mounted.current) return;
-      if (context.current.uid === (nextUser?.uid || null)) return;
-      context.current.active = false;
-      setUser(nextUser);
-      const local = readGuest();
-      guest.current = local;
-      version.current = null;
-      const ctx = { uid: nextUser?.uid || null, data: local, queue: [], busy: false, active: true };
-      context.current = ctx;
-      setData(local); setToast(null); setSyncError(null);
-      if (!nextUser) { setSyncState("guest"); return; }
-      ctx.queue = pending(nextUser.uid);
-      const importId = `guest-${guestVersion()}`;
-      if ((local.favorites.length || local.cart.length) && !ctx.queue.some(op => op.id === importId)) {
-        ctx.queue.push({ id: importId, type: "import", data: local });
-        stored(privateKey(ctx.uid), ctx.queue);
-      }
-      setSyncState("loading");
-      pumpRef.current(ctx);
-    });
-    function retry() { pumpRef.current(context.current); }
-    window.addEventListener("online", retry);
-    window.addEventListener("focus", retry);
     return () => {
       mounted.current = false;
       context.current.active = false;
       clearTimeout(toastTimer.current);
-      unsubscribe(); window.removeEventListener("online", retry); window.removeEventListener("focus", retry);
+      observerRef.current?.();
+      observerRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (!backendEnabled || !firebaseConfigured || observerRef.current || backendStarting.current) return;
+    backendStarting.current = true;
+    getBackend().then(api => {
+      backendStarting.current = false;
+      if (!mounted.current || observerRef.current) return;
+      observerRef.current = api.observeCustomer(nextUser => {
+        if (!mounted.current) return;
+        if (context.current.uid === (nextUser?.uid || null)) return;
+        context.current.active = false;
+        setUser(nextUser);
+        const local = readGuest();
+        guest.current = local;
+        version.current = null;
+        const ctx = { uid: nextUser?.uid || null, data: local, queue: [], busy: false, active: true };
+        context.current = ctx;
+        setData(local); setToast(null); setSyncError(null);
+        if (!nextUser) { setSyncState("guest"); return; }
+        ctx.queue = pending(nextUser.uid);
+        const importId = `guest-${guestVersion()}`;
+        if ((local.favorites.length || local.cart.length) && !ctx.queue.some(op => op.id === importId)) {
+          ctx.queue.push({ id: importId, type: "import", data: local });
+          stored(privateKey(ctx.uid), ctx.queue);
+        }
+        setSyncState("loading");
+        pumpRef.current(ctx);
+      });
+    }).catch(() => {
+      backendStarting.current = false;
+      if (!mounted.current) return;
+      setSyncState("error");
+      setSyncError("network");
+    });
+  }, [backendEnabled]);
   function mutate(operation, message) {
     const ctx = context.current;
     if (ctx.uid && ctx.queue.length >= 500) { notify("quantityLimit"); return; }
@@ -173,11 +210,15 @@ export default function useCustomer() {
     },
     retrySync: () => pumpRef.current(context.current),
     async authAction(mode, input) {
-      await customerAuthAction(mode, input);
+      const backend = await getBackend();
+      await backend.customerAuthAction(mode, input);
       // Firebase profile updates do not trigger onAuthStateChanged.
       if (mode === "register" && mounted.current) setUser(value => value ? { ...value, displayName: input.name?.trim() || value.displayName } : value);
     },
-    logout: customerLogout,
+    async logout() {
+      const backend = await getBackend();
+      return backend.customerLogout();
+    },
     dismissToast: () => setToast(null)
   };
 }

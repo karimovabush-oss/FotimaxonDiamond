@@ -687,3 +687,36 @@ body { font-family: "DM Sans", sans-serif; }
   .hero-content .hero-brand-slogan { animation:none!important; opacity:1; transform:none; }
   .map-chooser-backdrop, .map-chooser { animation:none!important; }
 }
+
+.product-image-placeholder {
+  display:flex; width:100%; height:100%; min-height:100%;
+  align-items:center; justify-content:center; flex-direction:column; gap:10px;
+  color:#65736b; background:linear-gradient(145deg,#f2f0e9,#e6e4dc);
+  text-align:center; font:500 11px/1.5 "Montserrat",sans-serif; letter-spacing:.04em;
+}
+.catalog-refresh-note { margin:0 0 16px; color:#68756e; font-size:13px; }
+.catalog-skeleton-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:36px 22px; }
+.catalog-skeleton-card { display:grid; min-width:0; gap:12px; }
+.catalog-skeleton-photo, .catalog-skeleton-line {
+  display:block; position:relative; overflow:hidden; background:#ebe9e2;
+}
+.catalog-skeleton-photo { width:100%; aspect-ratio:1; }
+.catalog-skeleton-line { width:76%; height:13px; }
+.catalog-skeleton-line.short { width:42%; height:11px; }
+.catalog-skeleton-photo::after, .catalog-skeleton-line::after {
+  content:""; position:absolute; inset:0; transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.68),transparent);
+  animation:catalogShimmer 1.5s infinite;
+}
+@keyframes catalogShimmer { to { transform:translateX(100%); } }
+@media (max-width:900px) {
+  .catalog-skeleton-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px 12px; }
+}
+@media (max-width:700px) {
+  .catalog-skeleton-grid { gap:18px 12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .catalog-skeleton-photo::after, .catalog-skeleton-line::after {
+    animation:none; transform:none; background:transparent;
+  }
+}

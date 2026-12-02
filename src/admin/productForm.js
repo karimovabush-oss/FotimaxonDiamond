@@ -1,4 +1,4 @@
-import { productInputSchema } from "../../shared/productSchema.js";
+import { getProductImageUrlIssue } from "../../shared/productSchema.js";
 
 export const CATEGORY_LABELS = {
   Rings: "Кольца",
@@ -46,7 +46,7 @@ export function formFromProduct(product = {}) {
 
 function schemaMessage(issue, fallback) {
   const path = issue?.path?.join(".") || "";
-  if (path === "imageUrl") return "Добавьте ссылку на фотографию в формате HTTPS или /images/…";
+  if (path === "imageUrl") return "Добавьте публичную HTTPS-ссылку на фотографию.";
   if (path === "category") return "Выберите категорию изделия.";
   if (path === "priceCurrency") return "Выберите валюту для указанной цены.";
   if (path.startsWith("names.")) return "Заполните название или оставьте перевод пустым.";
@@ -56,21 +56,23 @@ function schemaMessage(issue, fallback) {
   return fallback;
 }
 
-export function validateProductForm(form, { isNew, mode, schemaError } = {}) {
+export function validateProductForm(form, { isNew, mode, published, schemaError } = {}) {
   const errors = {};
   let message = "";
+  const publicationRequired = published ?? mode !== "draft";
   if (!form.names.ru?.trim()) {
     errors["names.ru"] = "Укажите название на русском языке.";
     message = "Введите название изделия на русском языке.";
   }
-  if (!form.imageUrl?.trim()) {
-    errors.imageUrl = "Добавьте фотографию изделия.";
-    message ||= "Загрузите фотографию или выберите дополнительный способ.";
-  } else if (
-    !(form.imageUrl.startsWith("https://") || form.imageUrl.startsWith("/images/")) ||
-    !productInputSchema.shape.imageUrl.safeParse(form.imageUrl).success
-  ) {
-    errors.imageUrl = "Используйте ссылку HTTPS или путь /images/ без пробелов и специальных символов.";
+  const imageUrl = form.imageUrl?.trim() || "";
+  const imageIssue = getProductImageUrlIssue(imageUrl);
+  if (imageIssue === "missing" && publicationRequired) {
+    errors.imageUrl = "Добавьте публичную HTTPS-ссылку на фото, чтобы опубликовать изделие.";
+    message ||= errors.imageUrl;
+  } else if (imageIssue && imageIssue !== "missing") {
+    errors.imageUrl = imageIssue === "private"
+      ? "Ссылка должна быть публичной и доступной посетителям сайта."
+      : "Укажите прямую публичную HTTPS-ссылку на изображение.";
     message ||= errors.imageUrl;
   }
   if (!form.category) {
@@ -134,7 +136,7 @@ export function makeProductInput(form, { existing, isNew, published }) {
     sku: form.sku || null,
     priceAmount,
     priceCurrency,
-    imageUrl: form.imageUrl,
+    imageUrl: form.imageUrl.trim(),
     gemstones: form.gemstonesText.split(",").map(stone => stone.trim()).filter(Boolean),
     characteristics: { ru: form.characteristics.ru, en: form.characteristics.en, uz: form.characteristics.uz },
     availability: form.availability,

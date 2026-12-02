@@ -1,6 +1,7 @@
 const messages = {
   ru: {
     favorites: "Избранное", cart: "Корзина", account: "Мой аккаунт",
+    photoUnavailable: "Фотография временно недоступна",
     favoritesShort: "Избранное", cartShort: "Корзина", addCart: "В корзину", addToCart: "В корзину",
     addFavorite: "Добавить в избранное", removeFavorite: "Убрать из избранного",
     sync: { guest: "Сохранено на этом устройстве", loading: "Проверяем синхронизацию…", syncing: "Синхронизируем…", ready: "Синхронизация включена", error: "Не удалось синхронизировать", unavailable: "Облачное сохранение недоступно" },
@@ -42,6 +43,7 @@ const messages = {
   },
   en: {
     favorites: "Favorites", cart: "Cart", account: "My account",
+    photoUnavailable: "Photo temporarily unavailable",
     favoritesShort: "Favorites", cartShort: "Cart", addCart: "Add to cart", addToCart: "Add to cart",
     addFavorite: "Add to favorites", removeFavorite: "Remove from favorites",
     sync: { guest: "Saved on this device", loading: "Checking sync…", syncing: "Syncing…", ready: "Cloud sync is on", error: "Could not sync", unavailable: "Cloud saving unavailable" },
@@ -83,6 +85,7 @@ const messages = {
   },
   uz: {
     favorites: "Sevimlilar", cart: "Savat", account: "Mening hisobim",
+    photoUnavailable: "Surat vaqtincha mavjud emas",
     favoritesShort: "Sevimlilar", cartShort: "Savat", addCart: "Savatga qo‘shish", addToCart: "Savatga qo‘shish",
     addFavorite: "Sevimlilarga qo‘shish", removeFavorite: "Sevimlilardan olib tashlash",
     sync: { guest: "Ushbu qurilmada saqlangan", loading: "Sinxronizatsiya tekshirilmoqda…", syncing: "Sinxronlanmoqda…", ready: "Bulutli sinxronizatsiya yoqilgan", error: "Sinxronlab bo‘lmadi", unavailable: "Bulutda saqlash mavjud emas" },

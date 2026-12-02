@@ -12,8 +12,7 @@ process.env.PLAYWRIGHT_USER_EMAIL ||= `viewer-${randomBytes(8).toString("hex")}@
 const blankConfig = {
   VITE_FIREBASE_API_KEY: "", VITE_FIREBASE_AUTH_DOMAIN: "",
   VITE_FIREBASE_PROJECT_ID: "", VITE_FIREBASE_APP_ID: "",
-  VITE_FIREBASE_EMULATORS: "", VITE_CATALOG_ADAPTER: "firebase",
-  VITE_CLOUDINARY_CLOUD_NAME: "", VITE_CLOUDINARY_UPLOAD_PRESET: ""
+  VITE_FIREBASE_EMULATORS: "", VITE_CATALOG_ADAPTER: "firebase"
 };
 
 export default defineConfig({
@@ -23,7 +22,7 @@ export default defineConfig({
   workers: 2,
   reporter: "list",
   projects: [
-    { name: "site", testIgnore: ["admin-publish-workflow.spec.js", "admin-photo-upload.spec.js", "customer-shopping.spec.js"] },
+    { name: "site", testIgnore: ["admin-publish-workflow.spec.js", "admin-photo-url.spec.js", "customer-shopping.spec.js"] },
     // Run publication changes after the read-only catalog checks so both test
     // groups exercise the real collection without racing its product counts.
     {
@@ -32,13 +31,13 @@ export default defineConfig({
       dependencies: ["site"]
     },
     {
-      name: "admin-upload", testMatch: "admin-photo-upload.spec.js",
+      name: "admin-photo-url", testMatch: "admin-photo-url.spec.js",
       dependencies: ["admin-workflow"],
       use: { baseURL: "http://127.0.0.1:4176" }
     },
     {
       name: "customer", testMatch: "customer-shopping.spec.js",
-      dependencies: ["admin-upload"]
+      dependencies: ["admin-photo-url"]
     }
   ],
   use: {
@@ -57,8 +56,7 @@ export default defineConfig({
         VITE_FIREBASE_AUTH_DOMAIN: "demo-fotimaxon.firebaseapp.com",
         VITE_FIREBASE_PROJECT_ID: "demo-fotimaxon",
         VITE_FIREBASE_APP_ID: "1:123456789:web:emulator",
-        VITE_FIREBASE_EMULATORS: "true",
-        VITE_CLOUDINARY_CLOUD_NAME: "", VITE_CLOUDINARY_UPLOAD_PRESET: ""
+        VITE_FIREBASE_EMULATORS: "true"
       },
       reuseExistingServer: false, timeout: 30_000
     },
@@ -83,9 +81,7 @@ export default defineConfig({
         VITE_FIREBASE_AUTH_DOMAIN: "demo-fotimaxon.firebaseapp.com",
         VITE_FIREBASE_PROJECT_ID: "demo-fotimaxon",
         VITE_FIREBASE_APP_ID: "1:123456789:web:emulator",
-        VITE_FIREBASE_EMULATORS: "true",
-        VITE_CLOUDINARY_CLOUD_NAME: "test-fotimaxon",
-        VITE_CLOUDINARY_UPLOAD_PRESET: "test-only-unsigned"
+        VITE_FIREBASE_EMULATORS: "true"
       },
       reuseExistingServer: false, timeout: 30_000
     }

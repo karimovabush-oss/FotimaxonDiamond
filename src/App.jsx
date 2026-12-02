@@ -1,18 +1,20 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Diamond,
-  Gem, Heart, Instagram, Menu, Search, Send, SlidersHorizontal, Sparkles,
+  Gem, Heart, ImageOff, Instagram, Menu, Search, Send, SlidersHorizontal, Sparkles,
   X, MapPin, Mail, Phone, MessageCircle, Clock3
 } from "lucide-react";
-import { subscribeCatalog } from "./lib/catalog.js";
 import { productImageUrl } from "./lib/productImage.js";
+import {
+  getCatalogSnapshot, retryCatalogStore, startCatalogStore,
+  stopCatalogStore, subscribeToCatalogState
+} from "./lib/catalogStore.js";
 import useCustomer from "./customer/useCustomer.js";
 import CustomerTools from "./customer/CustomerTools.jsx";
-import CustomerPages, { CustomerToast } from "./customer/CustomerPages.jsx";
-import AdminAccessGate from "./customer/AdminAccessGate.jsx";
+import CustomerToast from "./customer/CustomerToast.jsx";
 import getCustomerMessages from "./customer/messages.js";
-import { readCatalogCache, cachePublicCatalog } from "./customer/catalogCache.js";
-const AdminPage = lazy(() => import("./AdminPage.jsx"));
+const CustomerPages = lazy(() => import("./customer/CustomerPages.jsx"));
+const AdminRoute = lazy(() => import("./customer/AdminRoute.jsx"));
 
 const photos = {
   hero: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&crop=center&w=1400&h=1150&q=95",
@@ -74,7 +76,9 @@ const i18n = {
     footerMade: "СОЗДАНО, ЧТОБЫ СИЯТЬ", footerCity: "ТАШКЕНТ, УЗБЕКИСТАН",
     catalogEyebrow: "FOTIMAXON DIAMOND COLLECTION", catalogTitle: "Каталог украшений",
     catalogIntro: "Золото 750 пробы, бриллианты и тщательно подобранные драгоценные и полудрагоценные камни.",
-    catalogLoading: "Загружаем каталог…", catalogUnavailable: "Каталог временно недоступен. Попробуйте позже.",
+    catalogLoading: "Загружаем каталог…", catalogRefreshing: "Обновляем каталог в фоне…",
+    catalogUnavailable: "Каталог временно недоступен. Попробуйте позже.", retryCatalog: "Повторить",
+    photoUnavailable: "Фотография временно недоступна",
     gold750: "Золото 750 пробы", diamondsEvery: "Бриллианты в каждом изделии", stoneVariety: "Драгоценные и полудрагоценные вставки",
     searchPlaceholder: "Поиск по названию, бренду или камню", sortLabel: "Сортировка",
     sortNewest: "Сначала новые", sortName: "По названию", sortBrand: "По бренду",
@@ -129,7 +133,9 @@ const i18n = {
     footerMade: "MADE TO SHINE", footerCity: "TASHKENT, UZBEKISTAN",
     catalogEyebrow: "FOTIMAXON DIAMOND COLLECTION", catalogTitle: "Jewellery catalog",
     catalogIntro: "750 gold, diamonds and a considered selection of precious and semi-precious stones.",
-    catalogLoading: "Loading the catalog…", catalogUnavailable: "The catalog is temporarily unavailable. Please try again later.",
+    catalogLoading: "Loading the catalog…", catalogRefreshing: "Refreshing the catalog in the background…",
+    catalogUnavailable: "The catalog is temporarily unavailable. Please try again later.", retryCatalog: "Try again",
+    photoUnavailable: "Photo temporarily unavailable",
     gold750: "750 gold", diamondsEvery: "Diamonds in every piece", stoneVariety: "Precious & semi-precious stones",
     searchPlaceholder: "Search by name, brand or gemstone", sortLabel: "Sort by",
     sortNewest: "Latest first", sortName: "Name", sortBrand: "Brand",
@@ -184,7 +190,9 @@ const i18n = {
     footerMade: "PORLASH UCHUN YARATILGAN", footerCity: "TOSHKENT, O‘ZBEKISTON",
     catalogEyebrow: "FOTIMAXON DIAMOND COLLECTION", catalogTitle: "Taqinchoqlar katalogi",
     catalogIntro: "750 probali oltin, brilliantlar va saralangan qimmatbaho hamda yarim qimmatbaho toshlar.",
-    catalogLoading: "Katalog yuklanmoqda…", catalogUnavailable: "Katalog vaqtincha ishlamayapti. Keyinroq qayta urinib ko‘ring.",
+    catalogLoading: "Katalog yuklanmoqda…", catalogRefreshing: "Katalog fonda yangilanmoqda…",
+    catalogUnavailable: "Katalog vaqtincha ishlamayapti. Keyinroq qayta urinib ko‘ring.", retryCatalog: "Qayta urinish",
+    photoUnavailable: "Surat vaqtincha mavjud emas",
     gold750: "750 probali oltin", diamondsEvery: "Har bir buyumda brilliantlar", stoneVariety: "Qimmatbaho va yarim qimmatbaho toshlar",
     searchPlaceholder: "Nomi, brendi yoki tosh bo‘yicha qidirish", sortLabel: "Saralash",
     sortNewest: "Avval yangilari", sortName: "Nomi bo‘yicha", sortBrand: "Brend bo‘yicha",
@@ -249,10 +257,7 @@ function BrandMark({ light = false }) {
   return (
     <a className={"brand-mark " + (light ? "brand-mark-light" : "")} href="#/" aria-label="Fotimaxon Diamond — home">
       <span className="brand-symbol">
-        <picture>
-          <source media="(max-width: 700px)" srcSet="/brand-mobile.png" type="image/png" />
-          <img src="/brand-emblem.png" alt="" aria-hidden="true" />
-        </picture>
+        <img src="/brand-emblem.webp" alt="" aria-hidden="true" width="180" height="180" decoding="async" />
       </span>
       <span className="brand-wording">
         <span className="brand-name">FOTIMAXON</span>
@@ -310,10 +315,13 @@ function App() {
   const [sortBy, setSortBy] = useState("newest");
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isProductClosing, setIsProductClosing] = useState(false);
-  const customer = useCustomer();
+  const customer = useCustomer(["favorites", "cart", "account", "admin"].includes(page));
   const customerT = getCustomerMessages(language);
-  const [catalogRecords, setCatalogRecords] = useState(readCatalogCache);
-  const [catalogLoadState, setCatalogLoadState] = useState("idle");
+  const catalogSnapshot = useSyncExternalStore(
+    subscribeToCatalogState, getCatalogSnapshot, getCatalogSnapshot
+  );
+  const catalogRecords = catalogSnapshot.records;
+  const catalogLoadState = catalogSnapshot.status;
   const [menuOpen, setMenuOpen] = useState(false);
   const [mapChooserOpen, setMapChooserOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -373,22 +381,10 @@ function App() {
   }, [language]);
 
   useEffect(() => {
-    if (!["catalog", "favorites", "cart", "account"].includes(page)) return undefined;
-    let active = true;
-    let unsubscribe;
-    setCatalogLoadState("loading");
-    const fail = () => {
-      if (!active) return;
-      setCatalogLoadState("error");
-    };
-    subscribeCatalog((records) => {
-        if (!active) return;
-        setCatalogRecords(records);
-        cachePublicCatalog(records);
-        setCatalogLoadState("ready");
-      }, fail).then(stop => { if (active) unsubscribe = stop; else stop(); }).catch(fail);
-    return () => { active = false; unsubscribe?.(); };
+    if (["catalog", "favorites", "cart", "account"].includes(page)) startCatalogStore();
   }, [page]);
+
+  useEffect(() => () => stopCatalogStore(), []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -539,7 +535,11 @@ function App() {
       style={{ "--reveal-delay": `${Math.min(index * 65, 260)}ms` }}
     >
       <button className="product-image-button" onClick={() => openProduct(item)} aria-label={t.details + ": " + item.name}>
-        <img src={item.image} alt={item.name} loading="lazy" />
+        {item.image
+          ? <img src={item.image} alt={item.name} width="640" height="640" loading="lazy" decoding="async" />
+          : <span className="product-image-placeholder" role="img" aria-label={t.photoUnavailable}>
+            <ImageOff size={24} strokeWidth={1.35} aria-hidden="true" /><span>{t.photoUnavailable}</span>
+          </span>}
         <span className="product-label">{item.brand}</span>
         <span className="product-view">{t.details} <ArrowUpRight size={14} /></span>
       </button>
@@ -567,7 +567,7 @@ function App() {
   const renderFooter = () => (
     <footer className="site-footer">
       <div className="footer-top">
-        <div className="footer-brand"><a className="footer-brand-logo-link" href="#/" aria-label="Fotimaxon Diamond — home"><img className="footer-brand-logo" src="/brand-full.png" alt="Fotimaxon Diamond — Timeless Beauty, Eternal Brilliance" /></a><p>{t.footerTag}</p></div>
+        <div className="footer-brand"><a className="footer-brand-logo-link" href="#/" aria-label="Fotimaxon Diamond — home"><img className="footer-brand-logo" src="/brand-full.webp" alt="Fotimaxon Diamond — Timeless Beauty, Eternal Brilliance" width="180" height="180" loading="lazy" decoding="async" /></a><p>{t.footerTag}</p></div>
         <div className="footer-nav"><span>{t.footerNav}</span>
           <a href="#/" onClick={(e) => { e.preventDefault(); goTo("home"); }}>{t.navHome}</a>
           <a href="#/catalog" onClick={(e) => { e.preventDefault(); goTo("catalog"); }}>{t.navCatalog}</a>
@@ -619,7 +619,7 @@ function App() {
         <main>
           <section className="hero">
             <div className="hero-visual" aria-hidden="true">
-              <img className="hero-image" src={photos.hero} alt="" decoding="async" />
+              <img className="hero-image" src={photos.hero} alt="" width="1400" height="1150" fetchpriority="high" decoding="async" />
             </div>
             <div className="hero-content page-gutter">
               <SectionEyebrow>{t.heroEyebrow}</SectionEyebrow>
@@ -659,7 +659,7 @@ function App() {
                   style={{ "--reveal-delay": `${index * 65}ms` }}
                   onClick={(e) => { e.preventDefault(); setActiveCategory(item.type); goTo("catalog"); }}
                 >
-                  <div className="collection-image-wrap"><img src={item.image} alt={item.name} loading="lazy" /></div>
+                  <div className="collection-image-wrap"><img src={item.image} alt={item.name} width="700" height="900" loading="lazy" decoding="async" /></div>
                   <div className="collection-meta"><div><span className="editorial-index">{item.count} / DEMONSTRATION</span><h3>{item.name}</h3><span>{item.note}</span></div><span className="collection-arrow"><ArrowUpRight size={19} /></span></div>
                 </a>
               ))}
@@ -668,7 +668,7 @@ function App() {
           </section>
 
           <section className="story-section" id="about">
-            <div className="story-visual"><img src={photos.story} alt="Diamond jewellery" loading="lazy" /><div className="story-image-caption"><span>THE BEAUTY IS IN THE DETAILS</span><Diamond size={15} /></div></div>
+            <div className="story-visual"><img src={photos.story} alt="Diamond jewellery" width="1000" height="1200" loading="lazy" decoding="async" /><div className="story-image-caption"><span>THE BEAUTY IS IN THE DETAILS</span><Diamond size={15} /></div></div>
             <div className="story-copy">
               <SectionEyebrow>{t.aboutEyebrow}</SectionEyebrow>
               <h2>{t.aboutTitle}<br /><em>{t.aboutTitleEm}</em></h2>
@@ -744,7 +744,7 @@ function App() {
                 </details>
                 <div className="sidebar-note"><Diamond size={17} /><p>{t.catalogIntro}</p></div>
               </aside>
-              <div className="catalog-results">
+              <div className="catalog-results" data-catalog-state={catalogLoadState}>
                 <div className="catalog-categories" role="group" aria-label={t.type}>
                   {["All", ...productTypes].map((type) => <button key={type} className={activeCategory === type ? "category-chip active" : "category-chip"} onClick={() => setActiveCategory(type)}>{type === "All" ? t.all : typeLabel(type)}</button>)}
                 </div>
@@ -758,10 +758,22 @@ function App() {
                     uz: "Katalogning saqlangan nusxasi. Hozirgi mavjudlik hali tasdiqlanmagan."
                   }[language]}</p>
                 )}
-                {catalogLoadState === "loading" ? (
-                  <div className="catalog-empty catalog-api-state" role="status">{t.catalogLoading}</div>
+                {catalogLoadState === "loading" && products.length > 0 && (
+                  <p className="catalog-refresh-note" role="status">{t.catalogRefreshing}</p>
+                )}
+                {(catalogLoadState === "idle" || catalogLoadState === "loading") && products.length === 0 ? (
+                  <div className="catalog-skeleton-grid" role="status" aria-label={t.catalogLoading} aria-busy="true">
+                    {Array.from({ length: 6 }, (_, index) => <div className="catalog-skeleton-card" key={index}>
+                      <span className="catalog-skeleton-photo" />
+                      <span className="catalog-skeleton-line" />
+                      <span className="catalog-skeleton-line short" />
+                    </div>)}
+                  </div>
                 ) : catalogLoadState === "error" && products.length === 0 ? (
-                  <div className="catalog-empty catalog-api-state" role="alert"><h3>{t.catalogUnavailable}</h3></div>
+                  <div className="catalog-empty catalog-api-state" role="alert">
+                    <h3>{t.catalogUnavailable}</h3>
+                    <button className="button button-outline" type="button" onClick={retryCatalogStore}>{t.retryCatalog}</button>
+                  </div>
                 ) : filteredProducts.length > 0 ? (
                   <div className="product-grid catalog-product-grid">{filteredProducts.map(renderProductCard)}</div>
                 ) : (
@@ -777,7 +789,7 @@ function App() {
       {page === "about" && (
         <main className="standalone-page about-page">
           <section className="story-section" id="about">
-            <div className="story-visual"><img src={photos.story} alt="Diamond jewellery" loading="lazy" /><div className="story-image-caption"><span>THE BEAUTY IS IN THE DETAILS</span><Diamond size={15} /></div></div>
+            <div className="story-visual"><img src={photos.story} alt="Diamond jewellery" width="1000" height="1200" loading="lazy" decoding="async" /><div className="story-image-caption"><span>THE BEAUTY IS IN THE DETAILS</span><Diamond size={15} /></div></div>
             <div className="story-copy">
               <SectionEyebrow>{t.aboutEyebrow}</SectionEyebrow>
               <h1>{t.aboutTitle}<br /><em>{t.aboutTitleEm}</em></h1>
@@ -829,18 +841,19 @@ function App() {
       )}
 
       {["favorites", "cart", "account"].includes(page) && (
+        <Suspense fallback={<main className="standalone-page customer-page" role="status" aria-busy="true">{customerT.loading}</main>}>
         <CustomerPages page={page} language={language} store={customer} products={products}
           catalogState={catalogLoadState} renderProductCard={renderProductCard}
           formatPrice={formatPrice} onNavigate={goTo} />
+        </Suspense>
       )}
 
       <CustomerToast store={customer} language={language} />
 
       {page === "admin" && (
         <Suspense fallback={<main className="admin-page standalone-page" aria-busy="true" />}>
-          <AdminAccessGate user={customer.user} language={language}>
-            <AdminPage language={language} categories={Object.keys(categoryKeys)} typeLabel={typeLabel} />
-          </AdminAccessGate>
+          <AdminRoute user={customer.user} language={language}
+            categories={Object.keys(categoryKeys)} typeLabel={typeLabel} />
         </Suspense>
       )}
 
@@ -914,7 +927,13 @@ function App() {
             onClick={(event) => event.stopPropagation()}
           >
             <button className="modal-close icon-button" onClick={closeProduct} aria-label={t.close}><X size={20} /></button>
-            <div className="modal-image"><img src={selectedProduct.image} alt={selectedProduct.name} /></div>
+            <div className="modal-image">
+              {selectedProduct.image
+                ? <img src={selectedProduct.image} alt={selectedProduct.name} width="900" height="900" decoding="async" />
+                : <span className="product-image-placeholder" role="img" aria-label={t.photoUnavailable}>
+                  <ImageOff size={28} strokeWidth={1.35} aria-hidden="true" /><span>{t.photoUnavailable}</span>
+                </span>}
+            </div>
             <div className="modal-copy">
               <SectionEyebrow>{selectedProduct.brand} · {typeLabel(selectedProduct.type)}</SectionEyebrow>
               <h2>{selectedProduct.name}</h2>

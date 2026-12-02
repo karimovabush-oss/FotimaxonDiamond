@@ -56,7 +56,7 @@ test("map chooser is localized and fits a phone viewport", async ({ page }) => {
 
 test("Firebase admin login, create, edit, stock and publication changes preserve the catalog", async ({ page }) => {
   await signInAdmin(page);
-  await expect(page.locator(".admin-product-row")).toHaveCount(12);
+  await expect(page.locator(".admin-product-row")).toHaveCount(13);
   await page.getByRole("button", { name: "Добавить изделие" }).click();
   await fillProductBasics(page, { name: "TEST UI — draft", sku: "TEST-UI-001" });
   await openProductDetails(page);
@@ -116,9 +116,9 @@ test("unconfigured admin has no login, including after browser storage tampering
 test("Firebase initialization failure closes admin without an uncaught JS error", async ({ page }) => {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  await page.route("**/src/lib/firebase.js*", route => route.fulfill({
+  await page.route("**/src/lib/firebaseAuth.js*", route => route.fulfill({
     contentType: "application/javascript",
-    body: 'export const firebaseConfigured = true; export function getFirebase() { throw new Error("Initialization failed"); }'
+    body: 'export function getFirebaseAuth() { throw new Error("Initialization failed"); }'
   }));
   await page.goto("/#/admin");
   await expect(page.locator(".admin-status-card")).toContainText("Управление каталогом временно недоступно.");

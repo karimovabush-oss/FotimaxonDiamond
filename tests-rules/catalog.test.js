@@ -63,6 +63,16 @@ test("admin creates, edits, hides and restores a product without deleting its re
   await assertFails(deleteDoc(ref));
   await assertSucceeds(updateDoc(ref, { availability: "in_stock", published: true, updatedAt: serverTimestamp() }));
 });
+test("admin can save a draft without a photo but cannot publish it", async () => {
+  const db = env.authenticatedContext("test-admin").firestore();
+  const draft = doc(db, "products", "photo-less-draft");
+  await assertSucceeds(setDoc(draft, {
+    ...validProduct(), imageUrl: "", published: false
+  }));
+  await assertFails(updateDoc(draft, {
+    imageUrl: "", published: true, updatedAt: serverTimestamp()
+  }));
+});
 test("public clients read only published, in-stock products; broad queries fail", async () => {
   for (const db of [env.unauthenticatedContext().firestore(), env.authenticatedContext("ordinary-user").firestore()]) {
     await assertSucceeds(getDoc(doc(db, "products", "public")));

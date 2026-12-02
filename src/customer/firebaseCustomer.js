@@ -3,18 +3,20 @@ import {
   sendPasswordResetEmail, updateProfile, signOut
 } from "firebase/auth";
 import { collection, doc, getDocsFromServer, runTransaction, serverTimestamp } from "firebase/firestore";
-import { firebaseConfigured, getFirebase } from "../lib/firebase.js";
+import { firebaseConfigured } from "../lib/firebaseConfig.js";
+import { getFirebaseAuth } from "../lib/firebaseAuth.js";
+import { getFirebase } from "../lib/firebase.js";
 import { normalizeShopping, validId } from "./shoppingData.js";
 
 export { firebaseConfigured };
 export function observeCustomer(callback) {
   if (!firebaseConfigured) { callback(null); return () => {}; }
-  try { return onAuthStateChanged(getFirebase().auth, callback, () => callback(null)); }
+  try { return onAuthStateChanged(getFirebaseAuth(), callback, () => callback(null)); }
   catch { callback(null); return () => {}; }
 }
 export async function customerAuthAction(mode, { email, password, name = "" }) {
   if (!firebaseConfigured) throw Object.assign(new Error(), { code: "customer/not-configured" });
-  const { auth } = getFirebase();
+  const auth = getFirebaseAuth();
   if (mode === "reset") {
     try { await sendPasswordResetEmail(auth, email.trim()); }
     catch (error) { if (error.code !== "auth/user-not-found") throw error; }
@@ -25,9 +27,9 @@ export async function customerAuthAction(mode, { email, password, name = "" }) {
     if (name.trim()) await updateProfile(result.user, { displayName: name.trim().slice(0, 100) });
   } else await signInWithEmailAndPassword(auth, email.trim(), password);
 }
-export const customerLogout = () => signOut(getFirebase().auth);
+export const customerLogout = () => signOut(getFirebaseAuth());
 function assertOwner(uid) {
-  if (getFirebase().auth.currentUser?.uid !== uid) throw new Error("CUSTOMER_SESSION_CHANGED");
+  if (getFirebaseAuth().currentUser?.uid !== uid) throw new Error("CUSTOMER_SESSION_CHANGED");
 }
 export async function loadCustomer(uid) {
   assertOwner(uid);
