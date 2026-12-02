@@ -56,10 +56,17 @@ function schemaMessage(issue, fallback) {
   return fallback;
 }
 
-export function validateProductForm(form, { isNew, mode, published, schemaError } = {}) {
+export function validateProductForm(form, {
+  isNew, mode, published, schemaError, photoMessages
+} = {}) {
   const errors = {};
   let message = "";
   const publicationRequired = published ?? mode !== "draft";
+  const photoCopy = photoMessages || {
+    required: "Добавьте публичную HTTPS-ссылку на фото, чтобы опубликовать изделие.",
+    publicOnly: "Ссылка должна быть публичной и доступной посетителям сайта.",
+    invalid: "Укажите прямую публичную HTTPS-ссылку на изображение."
+  };
   if (!form.names.ru?.trim()) {
     errors["names.ru"] = "Укажите название на русском языке.";
     message = "Введите название изделия на русском языке.";
@@ -67,12 +74,11 @@ export function validateProductForm(form, { isNew, mode, published, schemaError 
   const imageUrl = form.imageUrl?.trim() || "";
   const imageIssue = getProductImageUrlIssue(imageUrl);
   if (imageIssue === "missing" && publicationRequired) {
-    errors.imageUrl = "Добавьте публичную HTTPS-ссылку на фото, чтобы опубликовать изделие.";
+    errors.imageUrl = photoCopy.required;
     message ||= errors.imageUrl;
   } else if (imageIssue && imageIssue !== "missing") {
     errors.imageUrl = imageIssue === "private"
-      ? "Ссылка должна быть публичной и доступной посетителям сайта."
-      : "Укажите прямую публичную HTTPS-ссылку на изображение.";
+      ? photoCopy.publicOnly : photoCopy.invalid;
     message ||= errors.imageUrl;
   }
   if (!form.category) {
@@ -110,7 +116,9 @@ export function validateProductForm(form, { isNew, mode, published, schemaError 
     for (const issue of schemaError.issues) {
       const path = issue.path.join(".");
       const field = path === "names.en" || path === "names.uz" ? `names.${path.slice(-2)}` : path;
-      if (!errors[field]) errors[field] = schemaMessage(issue, "Проверьте это поле.");
+      if (!errors[field]) {
+        errors[field] = field === "imageUrl" ? photoCopy.required : schemaMessage(issue, "Проверьте это поле.");
+      }
     }
     message ||= schemaMessage(schemaError.issues[0], "Проверьте обязательные поля.");
   }

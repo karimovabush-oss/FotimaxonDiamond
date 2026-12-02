@@ -35,7 +35,7 @@ const schemaImageUrl = z.string().max(2048).refine(value => {
   if (value.startsWith("/") && !value.startsWith("//")) return true;
   try {
     const url = new URL(value);
-    return value.startsWith("https://") && url.protocol === "https:" && !url.username && !url.password;
+    return url.protocol === "https:" && !url.username && !url.password;
   } catch {
     return false;
   }

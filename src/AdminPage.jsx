@@ -199,7 +199,9 @@ export default function AdminPage({ language = "ru", categories = [], typeLabel 
     return JSON.stringify(form) !== JSON.stringify(original);
   }
   function validate(mode, published) {
-    const next = validateProductForm(form, { isNew: editingId == null, mode, published, editingId });
+    const next = validateProductForm(form, {
+      isNew: editingId == null, mode, published, editingId, photoMessages: photoText
+    });
     const photoUrl = form.imageUrl.trim();
     if (photoUrl && isPublicProductImageUrl(photoUrl) &&
         (photoVerification.url !== photoUrl || photoVerification.status !== "loaded")) {

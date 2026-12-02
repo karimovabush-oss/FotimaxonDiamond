@@ -40,10 +40,10 @@ test("photo-less drafts validate and published records require an image URL", ()
     isNew: false, mode: "draft", published: false
   }).ok, true);
   const blocked = validateProductForm(validForm(""), {
-    isNew: true, mode: "published", published: true
+    isNew: true, mode: "published", published: true, photoMessages: getPhotoUrlMessages("uz")
   });
   assert.equal(blocked.ok, false);
-  assert.match(blocked.errors.imageUrl, /публичную HTTPS-ссылку/);
+  assert.match(blocked.errors.imageUrl, /HTTPS/);
 });
 
 test("photo URL guidance is available in Russian, Uzbek and English", () => {
