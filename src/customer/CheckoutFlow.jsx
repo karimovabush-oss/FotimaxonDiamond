@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, ImageOff, LoaderCircle, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, LoaderCircle, MessageCircle } from "lucide-react";
 import { cartTotals, formatMinor, resolveCart } from "./shoppingData.js";
 import {
   buildCheckoutMessage, buildTelegramUrl, clearCheckoutDraft, sameCheckoutRows,
   saveCheckoutDraft, snapshotCheckoutRows, TELEGRAM_CONTACT_URL,
   validateCheckoutContact
 } from "./checkoutData.js";
+import ResolutionAwareImage from "../ResolutionAwareImage.jsx";
 import { productImageUrl } from "../lib/productImage.js";
 
 function productFor(row) {
@@ -236,9 +237,8 @@ export default function CheckoutFlow({
               product.priceCurrency, language
             ) : t.priceRequest;
           return <article className="checkout-line" key={`${row.productId}-${index}`}>
-            <div className="checkout-line-image">{image
-              ? <img src={image} alt="" width="84" height="84" loading="lazy" decoding="async" />
-              : <span><ImageOff size={18} aria-hidden="true" /></span>}</div>
+            <div className="checkout-line-image"><ResolutionAwareImage src={image} alt=""
+              placeholderLabel={t.photoUnavailable} width={84} height={84} loading="lazy" /></div>
             <div className="checkout-line-copy">
               <h3>{name}</h3>
               <p>{t.sku}: {product.sku || "—"} · {t.quantity}: {row.quantity}</p>

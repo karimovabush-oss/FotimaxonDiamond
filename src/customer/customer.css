@@ -272,8 +272,8 @@
   animation: customerArrive .35s both;
 }
 .customer-cart-photo { width: 100px; aspect-ratio: .9; display: grid; overflow: hidden; place-items: center; color: #9b8963; background: #e9e4d8; }
-.customer-cart-photo img { width: 100%; height: 100%; object-fit: cover; }
-.customer-cart-photo > span { display:grid; width:100%; height:100%; place-items:center; color:#758078; background:linear-gradient(145deg,#f0eee8,#e5e2d9); }
+.customer-cart-photo img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+.customer-cart-photo > .resolution-image-placeholder { width: 100%; height: 100%; aspect-ratio: 1; padding: 5px; }
 .customer-cart-copy { min-width: 0; }
 .customer-cart-copy h2 { margin: 5px 0; color: var(--customer-forest); font: 400 clamp(19px, 2.2vw, 25px)/1.2 "Playfair Display", Georgia, serif; overflow-wrap: anywhere; }
 .customer-sku, .customer-cart-price { margin: 3px 0; color: #737b72; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
@@ -408,7 +408,6 @@
   .customer-page *, .customer-tools * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 .customer-cart-photo { height: auto; aspect-ratio: 1; min-height: 0; align-self: start; }
-.customer-cart-photo img { object-fit: contain; }
 
 .checkout-flow { width: min(100%, 880px); margin: 0 auto; }
 .checkout-flow-head { margin: 2px 0 24px; }
@@ -480,7 +479,8 @@
   padding: 10px; border-top: 1px solid var(--customer-line);
 }
 .checkout-line-image { display: grid; width: 76px; aspect-ratio: 1; overflow: hidden; place-items: center; color: #7d806f; background: #eeeae0; }
-.checkout-line-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.checkout-line-image img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+.checkout-line-image > .resolution-image-placeholder { width: 100%; height: 100%; aspect-ratio: 1; padding: 5px; }
 .checkout-line-copy { min-width: 0; align-self: center; }
 .checkout-line-copy h3 { margin: 0 0 5px; color: var(--customer-forest); font: 400 17px/1.3 "Playfair Display", Georgia, serif; overflow-wrap: anywhere; }
 .checkout-line-copy p { margin: 3px 0; color: var(--customer-muted); font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }

@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Diamond,
-  Gem, Heart, ImageOff, Instagram, Menu, Search, Send, SlidersHorizontal, Sparkles,
+  Gem, Heart, Instagram, Menu, Search, Send, SlidersHorizontal, Sparkles,
   X, MapPin, Mail, Phone, MessageCircle, Clock3
 } from "lucide-react";
 import { productImageUrl } from "./lib/productImage.js";
+import ResolutionAwareImage from "./ResolutionAwareImage.jsx";
 import {
   getCatalogSnapshot, retryCatalogStore, startCatalogStore,
   stopCatalogStore, subscribeToCatalogState, refreshCatalogStore
@@ -538,11 +539,9 @@ function App() {
       style={{ "--reveal-delay": `${Math.min(index * 65, 260)}ms` }}
     >
       <button className="product-image-button" onClick={() => openProduct(item)} aria-label={t.details + ": " + item.name}>
-        {item.image
-          ? <img src={item.image} alt={item.name} width="640" height="640" loading="lazy" decoding="async" />
-          : <span className="product-image-placeholder" role="img" aria-label={t.photoUnavailable}>
-            <ImageOff size={24} strokeWidth={1.35} aria-hidden="true" /><span>{t.photoUnavailable}</span>
-          </span>}
+        <ResolutionAwareImage src={item.image} alt={item.name} placeholderLabel={t.photoUnavailable}
+          width={640} height={640} loading={index < 3 ? "eager" : "lazy"}
+          fetchPriority={index === 0 ? "high" : undefined} />
         <span className="product-label">{item.brand}</span>
         <span className="product-view">{t.details} <ArrowUpRight size={14} /></span>
       </button>
@@ -662,7 +661,8 @@ function App() {
                   style={{ "--reveal-delay": `${index * 65}ms` }}
                   onClick={(e) => { e.preventDefault(); setActiveCategory(item.type); goTo("catalog"); }}
                 >
-                  <div className="collection-image-wrap"><img src={item.image} alt={item.name} width="700" height="900" loading="lazy" decoding="async" /></div>
+                  <div className="collection-image-wrap"><ResolutionAwareImage src={item.image} alt={item.name}
+                    placeholderLabel={t.photoUnavailable} width={700} height={900} loading="lazy" /></div>
                   <div className="collection-meta"><div><span className="editorial-index">{item.count} / DEMONSTRATION</span><h3>{item.name}</h3><span>{item.note}</span></div><span className="collection-arrow"><ArrowUpRight size={19} /></span></div>
                 </a>
               ))}
@@ -931,11 +931,9 @@ function App() {
           >
             <button className="modal-close icon-button" onClick={closeProduct} aria-label={t.close}><X size={20} /></button>
             <div className="modal-image">
-              {selectedProduct.image
-                ? <img src={selectedProduct.image} alt={selectedProduct.name} width="900" height="900" decoding="async" />
-                : <span className="product-image-placeholder" role="img" aria-label={t.photoUnavailable}>
-                  <ImageOff size={28} strokeWidth={1.35} aria-hidden="true" /><span>{t.photoUnavailable}</span>
-                </span>}
+              <ResolutionAwareImage src={selectedProduct.image} alt={selectedProduct.name}
+                placeholderLabel={t.photoUnavailable} width={900} height={900}
+                loading="eager" fetchPriority="high" />
             </div>
             <div className="modal-copy">
               <SectionEyebrow>{selectedProduct.brand} · {typeLabel(selectedProduct.type)}</SectionEyebrow>

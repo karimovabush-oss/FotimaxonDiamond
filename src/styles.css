@@ -77,8 +77,8 @@ img { display: block; width: 100%; }
 .section-heading > p { margin: 0 0 8px; max-width: 270px; color: #888d85; font-size: 11px; line-height: 1.9; }
 .collection-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 17px; }
 .collection-card { min-width: 0; }
-.collection-image-wrap { position: relative; height: clamp(250px, 31vw, 415px); overflow: hidden; background: #e7e3da; }
-.collection-image-wrap img { width: 100%; height: 100%; object-fit: cover; }
+.collection-image-wrap { position: relative; display: grid; place-items: center; height: clamp(250px, 31vw, 415px); overflow: hidden; background: #e7e3da; }
+.collection-image-wrap img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
 .collection-number { position: absolute; z-index: 1; top: 16px; left: 16px; color: white; font-size: 9px; letter-spacing: .15em; }
 .collection-arrow { position: absolute; z-index: 1; right: 14px; bottom: 14px; width: 39px; height: 39px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.72); border-radius: 50%; color: white; transition: background .2s, color .2s; }
 .collection-card:hover .collection-arrow { background: white; color: var(--green); }
@@ -95,8 +95,8 @@ img { display: block; width: 100%; }
 .filter-note { margin-left: auto; color: #9b9d95; font-size: 9px; letter-spacing: .14em; }
 .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 17px; }
 .product-card { position: relative; min-width: 0; animation: riseIn .5s both; animation-delay: var(--delay); }
-.product-image-button { display: block; position: relative; width: 100%; height: clamp(230px, 28vw, 360px); overflow: hidden; padding: 0; border: 0; background: #e2ded5; text-align: left; cursor: pointer; }
-.product-image-button img { width: 100%; height: 100%; object-fit: cover; }
+.product-image-button { display: grid; place-items: center; position: relative; width: 100%; height: clamp(230px, 28vw, 360px); overflow: hidden; padding: 0; border: 0; background: #e2ded5; text-align: left; cursor: pointer; }
+.product-image-button img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
 .product-label { position: absolute; left: 13px; top: 14px; padding: 7px 9px; color: #4b4f46; background: rgba(248,246,239,.88); font-size: 7px; letter-spacing: .16em; }
 .product-view { position: absolute; bottom: 13px; right: 13px; display: flex; align-items: center; gap: 7px; color: white; font-size: 9px; letter-spacing: .1em; opacity: 0; transform: translateY(5px); transition: .25s; }
 .product-card:hover .product-view { opacity: 1; transform: translateY(0); }
@@ -166,8 +166,8 @@ img { display: block; width: 100%; }
 .modal-backdrop { position: fixed; z-index: 90; inset: 0; padding: 24px; display: grid; place-items: center; background: rgba(4,16,12,.78); backdrop-filter: blur(8px); animation: fadeIn .2s both; }
 .product-modal { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: min(850px, 100%); max-height: min(620px, 90vh); overflow: auto; background: var(--paper); animation: riseIn .3s both; }
 .modal-close { position: absolute; z-index: 2; top: 13px; right: 13px; width: 38px; height: 38px; border-radius: 50%; color: var(--ink); background: rgba(248,246,239,.9); }
-.modal-image { min-height: 420px; background: #e4e0d7; }
-.modal-image img { width: 100%; height: 100%; object-fit: cover; }
+.modal-image { display: grid; min-height: 420px; background: #e4e0d7; place-items: center; }
+.modal-image img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
 .modal-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 48px; }
 .modal-copy h2 { margin-top: 17px; font-size: 42px; }
 .modal-copy > p { margin: 20px 0; color: #777d74; font-size: 12px; line-height: 1.9; }
@@ -553,6 +553,10 @@ html { scroll-behavior: smooth; }
   background: #eeece6;
 }
 .catalog-product-card .product-image-button img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: cover;
   object-position: center;
 }

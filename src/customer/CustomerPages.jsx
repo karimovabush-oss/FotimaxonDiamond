@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
-import { ArrowRight, ChevronDown, Heart, ImageOff, LoaderCircle, LockKeyhole, Minus, Plus, ShoppingBag, Trash2, UserRound } from "lucide-react";
+import { ArrowRight, ChevronDown, Heart, LoaderCircle, LockKeyhole, Minus, Plus, ShoppingBag, Trash2, UserRound } from "lucide-react";
 import { cartTotals, formatMinor, resolveCart } from "./shoppingData.js";
 import CheckoutFlow from "./CheckoutFlow.jsx";
+import ResolutionAwareImage from "../ResolutionAwareImage.jsx";
 import { readCheckoutDraft, saveCheckoutDraft, snapshotCheckoutRows } from "./checkoutData.js";
 import getCustomerMessages, { customerErrorMessage } from "./messages.js";
 import { productImageUrl } from "../lib/productImage.js";
@@ -137,9 +138,8 @@ function CartPage({ language, store, products = [], catalogState, formatPrice, r
                     ? (formatPrice ? formatPrice(priced) : t.priceRequest)
                     : t.priceRequest;
                   return <article className={`customer-cart-row${row.available ? "" : " is-unverified"}`} key={String(row.productId)}>
-                    <div className="customer-cart-photo">{image
-                      ? <img src={image} alt="" width="160" height="160" loading="lazy" decoding="async" />
-                      : <span role="img" aria-label={t.photoUnavailable}><ImageOff size={22} aria-hidden="true" /></span>}</div>
+                    <div className="customer-cart-photo"><ResolutionAwareImage src={image} alt=""
+                      placeholderLabel={t.photoUnavailable} width={160} height={160} loading="lazy" /></div>
                     <div className="customer-cart-copy">
                       <span className="customer-item-kicker">{t.item}</span>
                       <h2>{title}</h2>
