@@ -256,22 +256,10 @@ function getPageFromHash() {
 function BrandMark({ light = false }) {
   return (
     <a className={"brand-mark " + (light ? "brand-mark-light" : "")} href="#/" aria-label="Fotimaxon Diamond — home">
-      <span className="brand-symbol" aria-hidden="true">
+      <span className="brand-symbol">
         <picture>
-          <source
-            type="image/webp"
-            srcSet="/brand-emblem-only.webp 780w"
-            sizes="(max-width: 540px) 43px, (max-width: 700px) 54px, 76px"
-          />
-          <img
-            src="/brand-emblem-only.png"
-            srcSet="/brand-emblem-only.png 780w"
-            sizes="(max-width: 540px) 43px, (max-width: 700px) 54px, 76px"
-            alt=""
-            width="780"
-            height="780"
-            decoding="async"
-          />
+          <source media="(max-width: 700px)" srcSet="/brand-mobile.png" type="image/png" />
+          <img src="/brand-emblem.png" alt="" aria-hidden="true" />
         </picture>
       </span>
       <span className="brand-wording">

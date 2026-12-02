@@ -35,8 +35,8 @@ img { display: block; width: 100%; }
 .desktop-nav-right { justify-content: flex-end; }
 .desktop-nav a:last-child { display: flex; gap: 5px; align-items: center; }
 .brand-mark { display: inline-flex; align-items: center; gap: 11px; color: #fff; }
-.brand-symbol { --brand-symbol-size: 58px; flex: 0 0 var(--brand-symbol-size); width: var(--brand-symbol-size); height: var(--brand-symbol-size); aspect-ratio: 1 / 1; display: block; overflow: hidden; border: 1px solid rgba(227,204,160,.62); border-radius: 50%; background: #08271d; box-shadow: 0 0 24px rgba(201,170,112,.16); }
-.brand-symbol picture, .brand-symbol img { display: block; width: 100%; height: 100%; aspect-ratio: 1 / 1; border-radius: 50%; }
+.brand-symbol { flex: 0 0 58px; width: 58px; height: 58px; display: block; overflow: hidden; border: 1px solid rgba(227,204,160,.62); border-radius: 50%; background: #08271d; box-shadow: 0 0 24px rgba(201,170,112,.16); }
+.brand-symbol picture, .brand-symbol img { display: block; width: 100%; height: 100%; }
 .brand-symbol img { object-fit: contain; }
 .brand-wording { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
 .brand-name { font-family: "Playfair Display", serif; font-size: 15px; letter-spacing: .18em; line-height: 1; }
@@ -195,7 +195,7 @@ img { display: block; width: 100%; }
   .header-scrolled { top: 0; height: 67px; }
   .desktop-nav, .header-appointment { display: none !important; }
   .mobile-menu-button { display: grid !important; position: absolute; left: 19px; }
-  .brand-symbol { --brand-symbol-size: 48px; }
+  .brand-symbol { flex-basis: 48px; width: 48px; height: 48px; }
   .brand-name { font-size: 12px; }
   .brand-subtitle { font-size: 6px; }
   .button { min-height: 49px; padding: 0 17px; font-size: 8px; gap: 13px; }
@@ -969,7 +969,7 @@ img, svg, video { max-width: 100%; }
 
 @media (min-width: 701px) and (max-width: 1100px) {
   .site-header { padding-left: 3vw; padding-right: 3vw; gap: 12px; }
-  .brand-symbol { --brand-symbol-size: 48px; }
+  .brand-symbol { flex-basis: 48px; width: 48px; height: 48px; }
   .brand-name { font-size: 13px; }
   .desktop-nav { gap: 10px; }
   .desktop-nav a { font-size: 8px; }
@@ -981,7 +981,7 @@ img, svg, video { max-width: 100%; }
   .page-gutter { padding-left: 22px; padding-right: 22px; }
   .site-header { padding-left: 66px; padding-right: 66px; }
   .brand-mark { gap: 8px; }
-  .brand-symbol { --brand-symbol-size: 43px; }
+  .brand-symbol { flex-basis: 43px; width: 43px; height: 43px; }
   .brand-name { font-size: 11px; letter-spacing: .14em; }
   .brand-subtitle { font-size: 6px; letter-spacing: .28em; }
   .section-pad { padding: 68px 22px; }
@@ -1025,7 +1025,7 @@ img, svg, video { max-width: 100%; }
 
 @media (max-width: 370px) {
   .site-header { padding-left: 58px; padding-right: 58px; }
-  .brand-symbol { --brand-symbol-size: 38px; }
+  .brand-symbol { flex-basis: 38px; width: 38px; height: 38px; }
   .brand-name { font-size: 10px; }
   .language-switcher button { min-width: 21px; }
   .collection-grid, .product-grid, .catalog-product-grid { gap: 20px 9px; }

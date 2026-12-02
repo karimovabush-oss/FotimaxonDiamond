@@ -1,14 +1,22 @@
 import { expect, test } from "@playwright/test";
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const widths = [320, 375, 390, 430, 1280];
 const screenshotDir = resolve("generated-artifacts/header-logo");
-const emblemAsset = readFileSync(new URL("../public/brand-emblem-only.png", import.meta.url));
+const desktopEmblem = readFileSync(new URL("../public/brand-emblem.png", import.meta.url));
+const mobileEmblem = readFileSync(new URL("../public/brand-mobile.png", import.meta.url));
 
-test("brand emblem stays circular, sharp and clear of header controls across locales and widths", async ({ page }) => {
-  expect(emblemAsset.readUInt32BE(16)).toBe(780);
-  expect(emblemAsset.readUInt32BE(20)).toBe(780);
+test("published emblem assets and header rendering match across locales and widths", async ({ page }) => {
+  expect(createHash("sha256").update(desktopEmblem).digest("hex"))
+    .toBe("29a1d17fb48d10d323098b33a93ca59d445a2b40ff4068672c15067494f9ab69");
+  expect(createHash("sha256").update(mobileEmblem).digest("hex"))
+    .toBe("4994e93e61b9c38de6dc60ebce35532140de5bbac7546a9a2bd7773cd04f2300");
+  expect(desktopEmblem.readUInt32BE(16)).toBe(800);
+  expect(desktopEmblem.readUInt32BE(20)).toBe(800);
+  expect(mobileEmblem.readUInt32BE(16)).toBe(760);
+  expect(mobileEmblem.readUInt32BE(20)).toBe(760);
   mkdirSync(screenshotDir, { recursive: true });
 
   for (const language of ["ru", "uz", "en"]) {
@@ -53,12 +61,18 @@ test("brand emblem stays circular, sharp and clear of header controls across loc
             complete: image.complete,
             objectFit: getComputedStyle(image).objectFit,
             aspectRatio: getComputedStyle(image).aspectRatio,
-            borderRadius: getComputedStyle(image).borderRadius
+            borderRadius: getComputedStyle(image).borderRadius,
+            filter: getComputedStyle(image).filter
           },
           symbolStyle: {
             aspectRatio: getComputedStyle(symbol).aspectRatio,
             borderRadius: getComputedStyle(symbol).borderRadius,
-            overflow: getComputedStyle(symbol).overflow
+            overflow: getComputedStyle(symbol).overflow,
+            borderWidth: getComputedStyle(symbol).borderWidth,
+            backgroundColor: getComputedStyle(symbol).backgroundColor,
+            boxShadow: getComputedStyle(symbol).boxShadow,
+            padding: getComputedStyle(symbol).padding,
+            outlineStyle: getComputedStyle(symbol).outlineStyle
           },
           mobile: window.innerWidth <= 700,
           wordmarkDisplay: getComputedStyle(document.querySelector(".site-header .brand-wording")).display,
@@ -74,13 +88,16 @@ test("brand emblem stays circular, sharp and clear of header controls across loc
       expect(geometry.image.complete).toBe(true);
       expect(geometry.image.naturalWidth).toBeGreaterThan(0);
       expect(geometry.image.naturalWidth).toBe(geometry.image.naturalHeight);
-      expect(geometry.image.src).toContain("/brand-emblem-only.webp");
+      expect(geometry.image.filter).toBe("none");
+      expect(geometry.image.src).toContain(geometry.mobile ? "/brand-mobile.png" : "/brand-emblem.png");
       expect(geometry.image.objectFit).toBe("contain");
-      expect(geometry.symbolStyle.aspectRatio).toBe("1 / 1");
-      expect(geometry.symbolStyle.borderRadius).toBe("50%");
+      expect(geometry.symbolStyle.borderRadius).toBe("0px");
       expect(geometry.symbolStyle.overflow).toBe("hidden");
-      expect(geometry.image.aspectRatio).toBe("1 / 1");
-      expect(geometry.image.borderRadius).toBe("50%");
+      expect(geometry.symbolStyle.borderWidth).toBe("0px");
+      expect(geometry.symbolStyle.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+      expect(geometry.symbolStyle.boxShadow).toBe("none");
+      expect(geometry.symbolStyle.padding).toBe("0px");
+      expect(geometry.symbolStyle.outlineStyle).toBe("none");
       expect(Math.abs(geometry.symbol.width - geometry.symbol.height)).toBeLessThan(0.1);
       expect(Math.abs(geometry.image.width - geometry.image.height)).toBeLessThan(0.1);
 

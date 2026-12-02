@@ -381,7 +381,7 @@
 }
 @media (max-width: 540px) {
   .site-header .brand-wording { display: none; }
-  .site-header .brand-symbol { --brand-symbol-size: 43px; }
+  .site-header .brand-symbol { flex-basis: 43px; width: 43px; height: 43px; }
 }
 @media (max-width: 390px) {
   .customer-page { padding-inline: 14px; }
