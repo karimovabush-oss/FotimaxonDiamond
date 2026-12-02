@@ -27,7 +27,7 @@ body { font-family: "DM Sans", sans-serif; }
 .desktop-nav a:hover, .header-appointment:hover, .desktop-nav a.nav-active { color: var(--gold-light); }
 .header-scrolled .desktop-nav a:hover, .header-scrolled .desktop-nav a.nav-active, .header-scrolled .header-appointment:hover { color: var(--gold); }
 .brand-mark { gap: 13px; color: inherit; }
-.brand-symbol { flex-basis: 76px; width: 76px; height: 76px; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.brand-symbol { --brand-symbol-size: 76px; aspect-ratio: 1 / 1; overflow: hidden; border: 1px solid rgba(227,204,160,.62); border-radius: 50%; background: #08271d; box-shadow: none; }
 .brand-name { font-size: 17px; letter-spacing: .21em; }
 .brand-subtitle { color: var(--gold-light); font-size: 8px; letter-spacing: .38em; }
 .header-scrolled .brand-subtitle { color: var(--gold); }
@@ -234,7 +234,7 @@ body { font-family: "DM Sans", sans-serif; }
   .site-header { padding-inline:4vw; }
   .desktop-nav { gap:16px; }
   .desktop-nav a { font-size:8px; }
-  .brand-symbol { flex-basis:66px; width:66px; height:66px; }
+  .brand-symbol { --brand-symbol-size:66px; }
   .header-tools { gap:12px; }
   .header-appointment { display:none; }
   .collection-grid, .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -263,7 +263,7 @@ body { font-family: "DM Sans", sans-serif; }
   .desktop-nav { display:none; }
   .mobile-menu-button { display:grid!important; position:absolute; left:16px; color:#f4f0e7; }
   .header-scrolled .mobile-menu-button { color:var(--green); }
-  .brand-symbol { flex-basis:54px; width:54px; height:54px; }
+  .brand-symbol { --brand-symbol-size:54px; }
   .brand-name { font-size:13px; }
   .brand-subtitle { font-size:6px; }
   .header-tools { position:absolute; right:12px; }
