@@ -2,6 +2,7 @@ import { cachePublicCatalog, readCatalogCache } from "../customer/catalogCache.j
 
 export function createCatalogStore({
   subscribe = (...args) => import("./catalog.js").then(module => module.subscribeCatalog(...args)),
+  fetchCatalog = () => import("./catalog.js").then(module => module.fetchCatalog()),
   readCache = readCatalogCache,
   cacheRecords = cachePublicCatalog
 } = {}) {
@@ -90,6 +91,21 @@ export function createCatalogStore({
     start();
   };
 
+  const refresh = async () => {
+    try {
+      const records = await fetchCatalog();
+      const safeRecords = Array.isArray(records) ? records : [];
+      cacheRecords(safeRecords);
+      publish({ records: safeRecords, status: "ready", error: null });
+      return snapshot;
+    } catch (error) {
+      // A failed explicit refresh must not tear down a still-valid shared
+      // snapshot/listener. The checkout caller receives the rejection itself.
+      publish({ ...snapshot, error });
+      throw error;
+    }
+  };
+
   return {
     getSnapshot: () => snapshot,
     subscribeState(listener) {
@@ -98,7 +114,8 @@ export function createCatalogStore({
     },
     start,
     stop,
-    retry
+    retry,
+    refresh
   };
 }
 
@@ -109,3 +126,4 @@ export const subscribeToCatalogState = listener => catalogStore.subscribeState(l
 export const startCatalogStore = () => catalogStore.start();
 export const stopCatalogStore = () => catalogStore.stop();
 export const retryCatalogStore = () => catalogStore.retry();
+export const refreshCatalogStore = () => catalogStore.refresh();

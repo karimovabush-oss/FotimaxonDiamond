@@ -66,3 +66,27 @@ test("a cached public catalog remains available while Firestore refreshes", () =
   assert.equal(store.getSnapshot().status, "loading");
   assert.deepEqual(store.getSnapshot().records, cached);
 });
+
+test("explicit checkout refresh updates the shared catalog snapshot without adding a listener", async () => {
+  let subscribeCount = 0;
+  let refreshCount = 0;
+  const store = createCatalogStore({
+    readCache: () => [],
+    cacheRecords: () => {},
+    subscribe: () => { subscribeCount += 1; return () => {}; },
+    fetchCatalog: async () => {
+      refreshCount += 1;
+      return [{ id: "TEST-current", published: true, availability: "in_stock" }];
+    }
+  });
+  store.start();
+  await Promise.resolve();
+
+  const fresh = await store.refresh();
+  assert.equal(refreshCount, 1);
+  assert.equal(subscribeCount, 1);
+  assert.equal(fresh.status, "ready");
+  assert.equal(fresh.records[0].id, "TEST-current");
+  store.stop();
+  await new Promise(resolve => setTimeout(resolve, 5));
+});

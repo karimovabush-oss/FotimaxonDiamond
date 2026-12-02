@@ -7,7 +7,7 @@ import {
 import { productImageUrl } from "./lib/productImage.js";
 import {
   getCatalogSnapshot, retryCatalogStore, startCatalogStore,
-  stopCatalogStore, subscribeToCatalogState
+  stopCatalogStore, subscribeToCatalogState, refreshCatalogStore
 } from "./lib/catalogStore.js";
 import useCustomer from "./customer/useCustomer.js";
 import CustomerTools from "./customer/CustomerTools.jsx";
@@ -847,7 +847,7 @@ function App() {
         <Suspense fallback={<main className="standalone-page customer-page" role="status" aria-busy="true">{customerT.loading}</main>}>
         <CustomerPages page={page} language={language} store={customer} products={products}
           catalogState={catalogLoadState} renderProductCard={renderProductCard}
-          formatPrice={formatPrice} onNavigate={goTo} />
+          formatPrice={formatPrice} refreshCatalog={refreshCatalogStore} onNavigate={goTo} />
         </Suspense>
       )}
 

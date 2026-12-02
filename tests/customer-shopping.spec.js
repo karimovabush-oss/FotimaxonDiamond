@@ -61,7 +61,42 @@ test("guest favorites have a dedicated page, old-key persistence and quick remov
   await expect(page.locator(".customer-toast")).toContainText("удалено из избранного");
 });
 
+test("empty cart cannot start a checkout", async ({ page }) => {
+  await page.goto("/#/cart");
+  await expect(page.getByRole("heading", { name: "В корзине пока пусто" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Оформить заявку", exact: true })).toHaveCount(0);
+});
+
+test("a cart item missing from the current catalog cannot enter checkout", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("fotimaxon-cart", JSON.stringify([{
+      productId: "TEST-not-public", quantity: 1,
+      snapshot: {
+        names: { ru: "TEST Скрытое изделие", en: "TEST Hidden piece", uz: "TEST Yashirin buyum" },
+        sku: "TEST-HIDDEN", priceAmount: 99, priceCurrency: "USD", imageUrl: ""
+      }
+    }]));
+  });
+  await page.goto("/#/cart");
+  await expect(page.locator(".customer-cart-row")).toHaveClass(/is-unverified/);
+  await expect(page.getByRole("button", { name: "Оформить заявку", exact: true })).toBeDisabled();
+  await expect(page.locator(".customer-cart-row")).toContainText("TEST-HIDDEN");
+});
+
 test("guest cart adds from card and details, merges qty and shows line and currency totals", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__openedTelegramUrls = [];
+    window.open = url => {
+      if (url === "about:blank") return {
+        closed: false,
+        opener: null,
+        location: { replace: next => window.__openedTelegramUrls.push(String(next)) },
+        close() {}
+      };
+      window.__openedTelegramUrls.push(String(url));
+      return null;
+    };
+  });
   await page.goto("/#/catalog");
   await card(page).first().getByRole("button", { name: "В корзину", exact: true }).click();
   await card(page).first().locator(".product-image-button").click();
@@ -83,31 +118,83 @@ test("guest cart adds from card and details, merges qty and shows line and curre
   await expect(rows.first().getByRole("button", { name: "Уменьшить количество" })).toBeDisabled();
   await page.reload();
   await expect(rows).toHaveCount(2);
-  await page.getByRole("button", { name: "Уточнить заказ", exact: true }).click();
-  const inquiry = page.locator("#customer-inquiry-text");
-  await expect(inquiry).toHaveValue(/TEST-PRICE-1/);
-  await expect(inquiry).toHaveValue(/Количество: 1/);
-  await expect(page.getByRole("link", { name: "Открыть Telegram" })).toHaveAttribute("href", "https://t.me/fotimaxon_gold");
+  await page.getByRole("button", { name: "Оформить заявку", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Заявка консультанту" })).toBeVisible();
+  await expect(page.getByLabel("Телефон", { exact: true })).toHaveValue("+998");
+  await page.getByRole("button", { name: "Продолжить к проверке" }).click();
+  await expect(page.getByRole("alert")).toContainText("Введите имя и фамилию");
+  await page.getByLabel("Имя и фамилия").fill("TEST Покупатель");
+  await page.getByRole("button", { name: "Продолжить к проверке" }).click();
+  await expect(page.getByRole("alert")).toContainText("Введите телефон");
+  await page.getByLabel("Телефон", { exact: true }).fill("+1 (202) 555-0123");
+  await page.getByRole("radio", { name: "Доставка" }).check();
+  await page.getByLabel("Комментарий (необязательно)").fill("TEST: позвонить заранее");
+  await page.getByRole("button", { name: "Продолжить к проверке" }).click();
+  await expect(page.locator(".checkout-summary")).toContainText("TEST-PRICE-1");
+  await expect(page.locator(".checkout-summary")).toContainText("TEST Покупатель");
+  await expect(page.locator(".checkout-summary")).toContainText("+12025550123");
+  await expect(page.locator(".checkout-summary")).toContainText("Доставка");
+  await expect(page.locator(".checkout-summary")).toContainText("TEST: позвонить заранее");
+  await page.reload();
+  await expect(page.locator(".checkout-summary")).toContainText("TEST-PRICE-1");
+
+  await page.getByRole("button", { name: "Отправить заявку в Telegram" }).click();
+  await expect(page.getByRole("heading", { name: "Вы отправили заявку в Telegram?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Заявка ожидает подтверждения менеджера" })).toHaveCount(0);
+  const openedUrl = await page.evaluate(() => window.__openedTelegramUrls.at(-1));
+  const telegramUrl = new URL(openedUrl);
+  expect(`${telegramUrl.origin}${telegramUrl.pathname}`).toBe("https://t.me/fotimaxon_gold");
+  const inquiry = telegramUrl.searchParams.get("text");
+  expect(inquiry).toContain("TEST-PRICE-1");
+  expect(inquiry).toContain("TEST Покупатель");
+  expect(inquiry).toContain("+12025550123");
+  expect(inquiry).toContain("TEST: позвонить заранее");
+  expect(inquiry).toMatch(/100[,.]10/);
+  expect(openedUrl).toContain("text=");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("fotimaxon-cart")))).toHaveLength(2);
   await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }));
-  await page.getByRole("button", { name: "Скопировать текст", exact: true }).click();
+  await page.getByRole("button", { name: "Скопировать заявку" }).click();
   await expect(page.locator(".customer-copy-feedback")).toContainText("вручную");
-  await rows.first().getByRole("button", { name: "Увеличить количество" }).click();
-  await expect(inquiry).toHaveValue(/Количество: 2/);
-  page.once("dialog", dialog => dialog.accept());
+  await expect(page.locator(".checkout-fallback-actions a")).toHaveAttribute("href", "https://t.me/fotimaxon_gold");
+  await page.getByRole("button", { name: "Да, я отправил заявку" }).click();
+  await expect(page.getByRole("heading", { name: "Заявка ожидает подтверждения менеджера" })).toBeVisible();
+  await expect(page.locator(".customer-cart-row")).toHaveCount(0);
   await page.getByRole("button", { name: "Очистить корзину", exact: true }).click();
   await expect(page.getByRole("heading", { name: "В корзине пока пусто" })).toBeVisible();
+});
+
+test("blocked Telegram popup offers copy and the existing store contact without claiming success", async ({ page }) => {
+  await page.addInitScript(() => { window.open = () => null; });
+  await page.goto("/#/catalog");
+  await card(page).first().getByRole("button", { name: "В корзину", exact: true }).click();
+  await go(page, "cart");
+  await page.getByRole("button", { name: "Оформить заявку", exact: true }).click();
+  await page.getByLabel("Имя и фамилия").fill("TEST Покупатель");
+  await page.getByLabel("Телефон", { exact: true }).fill("+998 90 123 45 67");
+  await page.getByRole("button", { name: "Продолжить к проверке" }).click();
+  await page.getByRole("button", { name: "Отправить заявку в Telegram" }).click();
+  await expect(page.getByRole("heading", { name: "Вы отправили заявку в Telegram?" })).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText("Telegram не открылся автоматически");
+  await expect(page.getByRole("button", { name: "Скопировать заявку" })).toBeVisible();
+  await expect(page.locator(".checkout-fallback-actions a")).toHaveAttribute("href", "https://t.me/fotimaxon_gold");
+  await expect(page.getByRole("heading", { name: "Заявка ожидает подтверждения менеджера" })).toHaveCount(0);
 });
 
 test("unavailable items remain visible and block an inquiry, including after review opened", async ({ page }) => {
   await page.goto("/#/catalog");
   await card(page).first().getByRole("button", { name: "В корзину", exact: true }).click();
   await go(page, "cart");
-  await page.getByRole("button", { name: "Уточнить заказ", exact: true }).click();
+  await page.getByRole("button", { name: "Оформить заявку", exact: true }).click();
+  await page.getByLabel("Имя и фамилия").fill("TEST Покупатель");
+  await page.getByLabel("Телефон", { exact: true }).fill("+998 90 123 45 67");
   try {
     await changeFixture(1, { availability: "out_of_stock" });
+    await page.getByRole("button", { name: "Продолжить к проверке" }).click();
+    await expect(page.getByRole("alert")).toContainText("больше недоступны");
+    await expect(page.getByRole("button", { name: "Отправить заявку в Telegram" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Вернуться в корзину" }).click();
     await expect(page.locator(".customer-cart-row")).toHaveClass(/is-unverified/);
-    await expect(page.getByRole("button", { name: "Уточнить заказ", exact: true })).toBeDisabled();
-    await expect(page.locator(".customer-review a[aria-disabled='true']")).not.toHaveAttribute("href");
+    await expect(page.getByRole("button", { name: "Оформить заявку", exact: true })).toBeDisabled();
     await expect(page.locator(".customer-cart-row")).toContainText("TEST-PRICE-1");
     await page.locator(".customer-cart-remove").click();
     await expect(page.locator(".customer-cart-row")).toHaveCount(0);
@@ -210,7 +297,7 @@ for (const language of ["ru", "en", "uz"]) {
     await page.goto("/#/catalog");
     await page.locator(".language-switcher").getByRole("button", { name: language.toUpperCase(), exact: true }).click();
     await card(page).first().getByRole("button", { name: t.addCart, exact: true }).click();
-    for (const width of [320, 390, 768, 1440]) {
+    for (const width of [320, 375, 390, 430, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await expect(page.locator(".customer-tools")).toBeVisible();
       const tools = await page.locator(".customer-tools button").all();
@@ -227,6 +314,23 @@ for (const language of ["ru", "en", "uz"]) {
     await expect(page.locator(".customer-heading h1")).toHaveText(t.accountTitle);
     await page.locator(".customer-auth-submit").click();
     await expect(page.getByRole("alert")).toContainText(t.emailInvalid);
+    await go(page, "cart");
+    await page.getByRole("button", { name: t.checkout.start, exact: true }).click();
+    await expect(page.getByRole("heading", { name: t.checkout.title })).toBeVisible();
+    for (const width of [320, 375, 390, 430, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+      await expect(page.getByLabel(t.checkout.name)).toBeVisible();
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const otherLanguage = language === "ru" ? "en" : "ru";
+    await page.locator(".language-switcher").getByRole("button", { name: otherLanguage.toUpperCase(), exact: true }).click();
+    const other = getCustomerMessages(otherLanguage);
+    await expect(page.getByRole("heading", { name: other.checkout.title })).toBeVisible();
+    await page.getByLabel(other.checkout.name).fill("TEST Buyer Name");
+    await page.getByLabel(other.checkout.phone, { exact: true }).fill("+998 90 123 45 67");
+    await page.getByRole("button", { name: other.checkout.continue }).click();
+    await expect(page.locator(".checkout-summary")).toContainText(other.checkout.summary);
     if (language === "ru") {
       await page.setViewportSize({ width: 390, height: 900 });
       await page.screenshot({ path: "generated-artifacts/customer-account-mobile.jpg" });
@@ -250,7 +354,7 @@ test("guest shopping still works without Firebase config and cached availability
   });
   await page.goto("http://127.0.0.1:4174/#/cart");
   await expect(page.locator(".customer-cart-row")).toHaveCount(1);
-  await expect(page.getByRole("button", { name: "Уточнить заказ", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Оформить заявку", exact: true })).toBeDisabled();
   await page.getByRole("button", { name: "Увеличить количество", exact: true }).click();
   await expect(page.locator(".customer-cart-row output")).toHaveText("3");
   await go(page, "catalog");

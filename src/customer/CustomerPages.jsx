@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Check, ChevronDown, Heart, ImageOff, LoaderCircle, LockKeyhole, MessageCircle, Minus, Plus, ShoppingBag, Trash2, UserRound } from "lucide-react";
-import { buildInquiry, cartTotals, formatMinor, resolveCart } from "./shoppingData.js";
+import { useMemo, useState } from "react";
+import { ArrowRight, ChevronDown, Heart, ImageOff, LoaderCircle, LockKeyhole, Minus, Plus, ShoppingBag, Trash2, UserRound } from "lucide-react";
+import { cartTotals, formatMinor, resolveCart } from "./shoppingData.js";
+import CheckoutFlow from "./CheckoutFlow.jsx";
+import { readCheckoutDraft, saveCheckoutDraft, snapshotCheckoutRows } from "./checkoutData.js";
 import getCustomerMessages, { customerErrorMessage } from "./messages.js";
 import { productImageUrl } from "../lib/productImage.js";
 import "./customer.css";
-
-const TELEGRAM_URL = "https://t.me/fotimaxon_gold";
 
 function PageHeading({ kicker, title, copy }) {
   return <header className="customer-heading"><span className="customer-kicker">{kicker}</span><h1>{title}</h1>{copy && <p>{copy}</p>}</header>;
@@ -27,10 +27,10 @@ function EmptyState({ icon: Icon, title, copy, action }) {
   return <div className="customer-empty"><span className="customer-empty-mark"><Icon size={24} strokeWidth={1.35} aria-hidden="true" /></span><h2>{title}</h2><p>{copy}</p>{action}</div>;
 }
 
-export default function CustomerPages({ page, language, store, products, catalogState, renderProductCard, formatPrice, onNavigate }) {
+export default function CustomerPages({ page, language, store, products, catalogState, renderProductCard, formatPrice, refreshCatalog, onNavigate }) {
   const t = getCustomerMessages(language);
   if (page === "favorites") return <FavoritesPage {...{ language, store, products, catalogState, renderProductCard, onNavigate, t }} />;
-  if (page === "cart") return <CartPage {...{ language, store, products, catalogState, formatPrice, onNavigate, t }} />;
+  if (page === "cart") return <CartPage {...{ language, store, products, catalogState, formatPrice, refreshCatalog, onNavigate, t }} />;
   if (page === "account") return <AccountPage {...{ language, store, onNavigate, t }} />;
   return null;
 }
@@ -68,31 +68,47 @@ function displayName(row, language) {
   return names[language] || names.ru || names.en || names.uz || row.product?.name || "";
 }
 
-function CartPage({ language, store, products = [], catalogState, formatPrice, onNavigate, t }) {
+function CartPage({ language, store, products = [], catalogState, formatPrice, refreshCatalog, onNavigate, t }) {
   const rows = useMemo(() => resolveCart(store.cart || [], products, catalogState), [store.cart, products, catalogState]);
   const { totals, hasUnknown } = cartTotals(rows);
-  const [reviewOpen, setReviewOpen] = useState(false);
-  const [copyState, setCopyState] = useState("idle");
+  const [savedDraft] = useState(() => readCheckoutDraft());
+  const [checkoutActive, setCheckoutActive] = useState(() => Boolean(savedDraft && savedDraft.step !== "cart"));
+  const [restoreFromSession, setRestoreFromSession] = useState(() => Boolean(savedDraft && savedDraft.step !== "cart"));
+  const [checkoutDraft, setCheckoutDraft] = useState(savedDraft || {
+    step: "cart", name: "", phone: "+998", fulfillment: "pickup", comment: "", rows: []
+  });
+  const [checking, setChecking] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
   const allVerified = catalogState === "ready" && rows.length > 0 && rows.every((row) => row.available);
-  const message = useMemo(() => reviewOpen && allVerified ? buildInquiry(rows, language) : "", [reviewOpen, allVerified, rows, language]);
-
-  useEffect(() => { setCopyState("idle"); }, [message]);
-
-  const openReview = () => {
-    if (!allVerified) return;
-    setCopyState("idle");
-    setReviewOpen(true);
-  };
-  const copyMessage = async () => {
-    if (!allVerified || !message) return;
+  const openCheckout = async () => {
+    if (!allVerified || checking) return;
+    setCheckoutError("");
+    setChecking(true);
     try {
-      if (!navigator.clipboard?.writeText) throw new Error("clipboard unavailable");
-      await navigator.clipboard.writeText(message);
-      setCopyState("copied");
+      if (typeof refreshCatalog !== "function") throw new Error("CATALOG_REFRESH_UNAVAILABLE");
+      const fresh = await refreshCatalog();
+      const current = resolveCart(store.cart || [], fresh.records, "ready");
+      if (!current.length || current.some((row) => !row.available)) {
+        setCheckoutError(t.checkout.unavailable);
+        return;
+      }
+      const previous = readCheckoutDraft();
+      const next = {
+        step: "contact",
+        name: previous?.name || store.user?.displayName || "",
+        phone: previous?.phone || "+998",
+        fulfillment: previous?.fulfillment || "pickup",
+        comment: previous?.comment || "",
+        rows: snapshotCheckoutRows(current)
+      };
+      saveCheckoutDraft(next);
+      setCheckoutDraft(next);
+      setRestoreFromSession(false);
+      setCheckoutActive(true);
     } catch {
-      setCopyState("failed");
-      document.getElementById("customer-inquiry-text")?.focus();
-      document.getElementById("customer-inquiry-text")?.select();
+      setCheckoutError(t.checkout.refreshFailed);
+    } finally {
+      setChecking(false);
     }
   };
   const totalsLabel = (currency, cents) => {
@@ -104,8 +120,13 @@ function CartPage({ language, store, products = [], catalogState, formatPrice, o
       <div className="customer-wrap">
         <PageHeading kicker="FOTIMAXON DIAMOND" title={t.cartTitle} copy={t.cartIntro} />
         <SyncNotice store={store} t={t} />
-        {!rows.length ? <EmptyState icon={ShoppingBag} title={t.emptyCart} copy={t.emptyCartCopy} action={<button className="customer-button customer-button--dark" onClick={() => onNavigate?.("catalog")} type="button">{t.browse}<ArrowRight size={16} aria-hidden="true" /></button>} /> :
+        {checkoutActive ? <CheckoutFlow
+          language={language} t={t} store={store} products={products} catalogState={catalogState}
+          initialDraft={checkoutDraft} restoreFromSession={restoreFromSession} refreshCatalog={refreshCatalog}
+          onExit={() => { setCheckoutActive(false); setRestoreFromSession(false); }}
+        /> : !rows.length ? <EmptyState icon={ShoppingBag} title={t.emptyCart} copy={t.emptyCartCopy} action={<button className="customer-button customer-button--dark" onClick={() => onNavigate?.("catalog")} type="button">{t.browse}<ArrowRight size={16} aria-hidden="true" /></button>} /> :
           <>
+            {checkoutError && <p className="customer-form-message is-error" role="alert">{checkoutError}</p>}
             <div className="customer-cart-layout">
               <section className="customer-cart-list" aria-label={t.cartTitle}>
                 {rows.map((row) => {
@@ -144,25 +165,16 @@ function CartPage({ language, store, products = [], catalogState, formatPrice, o
                 {totals.length ? totals.map(({ currency, cents }) => <div className="customer-total-line" key={currency}><span>{currency}</span><strong>{totalsLabel(currency, cents)}</strong></div>) : <div className="customer-total-line"><span>{t.priceRequest}</span></div>}
                 {hasUnknown && <p className="customer-total-note">{t.unknownPrice}</p>}
                 {!allVerified && <p className="customer-total-warning" role="status">{t.unverified}</p>}
-                <button type="button" className="customer-button customer-button--gold customer-request-button" onClick={openReview} disabled={!allVerified}>{t.prepareRequest}<ArrowRight size={16} aria-hidden="true" /></button>
+                <button type="button" className="customer-button customer-button--gold customer-request-button" onClick={openCheckout} disabled={!allVerified || checking}>
+                  {checking ? <LoaderCircle size={16} className="customer-spin" aria-hidden="true" /> : null}
+                  {t.checkout.start}<ArrowRight size={16} aria-hidden="true" />
+                </button>
                 <p className="customer-no-order">{t.reviewCopy}</p>
                 <button type="button" className="customer-clear-button" onClick={() => {
                   if (window.confirm(language === "ru" ? "Очистить подборку?" : language === "uz" ? "Tanlov tozalansinmi?" : "Clear this selection?")) store.clearCart();
                 }}>{t.clearCart}</button>
               </aside>
             </div>
-            {reviewOpen && <section className="customer-review" aria-labelledby="customer-review-title">
-              <div className="customer-review-head"><div><span className="customer-kicker">{t.item}</span><h2 id="customer-review-title">{t.reviewTitle}</h2><p>{t.reviewCopy}</p></div><button type="button" className="customer-icon-button" onClick={() => setReviewOpen(false)} aria-label={t.closeReview}>×</button></div>
-              <label className="customer-visually-hidden" htmlFor="customer-inquiry-text">{t.reviewTitle}</label>
-              <textarea id="customer-inquiry-text" className="customer-inquiry-text" readOnly value={message} onFocus={(event) => event.currentTarget.select()} />
-              <p className={`customer-copy-feedback ${copyState}`} role="status" aria-live="polite">
-                {copyState === "copied" ? t.copied : copyState === "failed" ? t.copyFailed : t.telegramNote}
-              </p>
-              <div className="customer-review-actions">
-                <button type="button" className="customer-button customer-button--dark" onClick={copyMessage} disabled={!allVerified}><Check size={16} aria-hidden="true" />{t.copyMessage}</button>
-                <a className="customer-button customer-button--gold" href={allVerified ? TELEGRAM_URL : undefined} aria-disabled={!allVerified} tabIndex={allVerified ? 0 : -1} target="_blank" rel="noreferrer" onClick={(event) => { if (!allVerified) event.preventDefault(); }}>{t.telegram}<MessageCircle size={16} aria-hidden="true" /></a>
-              </div>
-            </section>}
           </>}
         {!store.user && <div className="customer-guest-note">{t.guestNote}</div>}
       </div>

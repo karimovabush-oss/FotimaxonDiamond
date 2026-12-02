@@ -1,4 +1,4 @@
-import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { collection, getDocsFromServer, onSnapshot, query, where } from "firebase/firestore";
 import { firebaseConfigured } from "./firebaseConfig.js";
 import { getPublicCatalogDb } from "./firebase.js";
 
@@ -14,6 +14,12 @@ function records(snapshot) {
   }));
 }
 
+function publicProductsQuery() {
+  return query(collection(getPublicCatalogDb(), "products"),
+    where("published", "==", true), where("availability", "==", "in_stock")
+  );
+}
+
 export function subscribeCatalog(onProducts, onError) {
   if (!firebaseConfigured) {
     onError(new Error("FIREBASE_NOT_CONFIGURED"));
@@ -21,7 +27,11 @@ export function subscribeCatalog(onProducts, onError) {
   }
   const db = getPublicCatalogDb();
   // Rules are not filters: constrain reads to the public, available subset.
-  return onSnapshot(query(collection(db, "products"),
-    where("published", "==", true), where("availability", "==", "in_stock")
-  ), snapshot => onProducts(records(snapshot)), onError);
+  return onSnapshot(publicProductsQuery(), snapshot => onProducts(records(snapshot)), onError);
+}
+
+export async function fetchCatalog() {
+  if (!firebaseConfigured) throw new Error("FIREBASE_NOT_CONFIGURED");
+  const snapshot = await getDocsFromServer(publicProductsQuery());
+  return records(snapshot);
 }

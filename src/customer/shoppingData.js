@@ -83,21 +83,3 @@ export function formatMinor(cents, currency, language) {
     .formatToParts(value / 100n).map(part => part.type === "fraction"
       ? (value % 100n).toString().padStart(2, "0") : part.value).join("");
 }
-export function buildInquiry(rows, language) {
-  const words = {
-    ru: ["Заявка Fotimaxon Diamond", "Артикул", "Количество", "По запросу", "Итого", "Часть цен требует уточнения", "Просьба подтвердить наличие и стоимость."],
-    en: ["Fotimaxon Diamond inquiry", "SKU", "Quantity", "On request", "Total", "Some prices require confirmation", "Please confirm availability and prices."],
-    uz: ["Fotimaxon Diamond so‘rovi", "Artikul", "Miqdor", "So‘rov bo‘yicha", "Jami", "Ayrim narxlarni aniqlashtirish kerak", "Mavjudlik va narxlarni tasdiqlashingizni so‘rayman."]
-  }[language] || [];
-  const lines = rows.map((row, index) => {
-    const product = row.product || row.snapshot;
-    const name = product.names?.[language] || product.names?.ru || product.name || "—";
-    const price = product.priceAmount == null || !product.priceCurrency ? words[3]
-      : formatMinor(String(BigInt(Math.round(product.priceAmount * 100)) * BigInt(row.quantity)), product.priceCurrency, language);
-    return `${index + 1}. ${name}\n${words[1]}: ${product.sku || "—"} · ${words[2]}: ${row.quantity}\n${price}`;
-  });
-  const { totals, hasUnknown } = cartTotals(rows);
-  return [words[0], ...lines, ...totals.map(total =>
-    `${words[4]}: ${formatMinor(total.cents, total.currency, language)}`),
-  hasUnknown ? words[5] : "", words[6]].filter(Boolean).join("\n\n");
-}

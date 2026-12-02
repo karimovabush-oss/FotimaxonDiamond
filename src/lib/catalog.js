@@ -7,3 +7,10 @@ export async function subscribeCatalog(onProducts, onError) {
     : await import("./firebaseCatalogPublic.js");
   return adapter.subscribeCatalog(onProducts, onError);
 }
+
+export async function fetchCatalog() {
+  const adapter = demoMode
+    ? await import("./previewCatalog.js")
+    : await import("./firebaseCatalogPublic.js");
+  return adapter.fetchCatalog();
+}
