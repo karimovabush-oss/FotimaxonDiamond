@@ -75,8 +75,8 @@ body { font-family: "DM Sans", sans-serif; }
 .section-heading > p { max-width:320px; color:#78796f; font-size:12px; line-height:1.9; }
 .collection-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(12px,2vw,28px); }
 .collection-card { min-width:0; }
-.collection-image-wrap { display:grid; place-items:center; height:clamp(240px,32vw,460px); overflow:hidden; background:#eae5d9; }
-.collection-image-wrap img { width:auto; height:auto; max-width:100%; max-height:100%; object-fit:contain; padding:0; transition:transform .8s cubic-bezier(.2,.7,.2,1); }
+.collection-image-wrap { position:relative; display:block; aspect-ratio:5 / 6; height:auto; overflow:hidden; background:transparent; border:0; box-shadow:none; }
+.collection-image-wrap img { position:absolute; inset:0; display:block; width:100%; height:100%; max-width:none; max-height:none; object-fit:contain; padding:0; transition:transform .8s cubic-bezier(.2,.7,.2,1); }
 .collection-card:hover .collection-image-wrap img { transform:scale(var(--natural-hover-scale, 1)); }
 .collection-meta { min-height:116px; padding:17px 0 0; align-items:center; border-bottom:1px solid rgba(18,59,48,.2); }
 .collection-meta h3 { max-width:260px; margin:9px 0 7px; color:var(--green); font:clamp(20px,2vw,28px)/1.08 "Playfair Display",serif; }
@@ -244,7 +244,6 @@ body { font-family: "DM Sans", sans-serif; }
   .header-tools { gap:12px; }
   .header-appointment { display:none; }
   .collection-grid, .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .collection-image-wrap { height:clamp(300px,45vw,480px); }
   .product-image-button { height:clamp(300px,44vw,460px); }
 }
 @media (min-width:701px) and (max-width:900px) {
@@ -291,7 +290,6 @@ body { font-family: "DM Sans", sans-serif; }
   .section-heading h2, .story-copy h2, .promise-heading h2 { font-size:clamp(42px,10vw,58px); }
   .section-heading > p { margin-top:16px; font-size:11px; }
   .collection-grid { gap:25px 12px; }
-  .collection-image-wrap { height:clamp(210px,56vw,310px); }
   .collection-meta { min-height:112px; padding-top:12px; align-items:flex-start; }
   .collection-meta h3 { font-size:19px; }
   .collection-meta > div > span:last-child { font-size:8px; }

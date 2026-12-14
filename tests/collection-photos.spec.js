@@ -66,6 +66,7 @@ test("the five named collection sets use the supplied full-resolution photos", a
     await expect(cards.nth(2).locator("h3")).toHaveText("INFINITY DIAMOND");
     await expect(cards.nth(3).locator("h3")).toHaveText("ETERNAL GLOW");
 
+    let firstPhotoBox;
     for (let index = 0; index < collections.length; index += 1) {
       const expected = collections[index];
       const image = images.nth(index);
@@ -76,9 +77,19 @@ test("the five named collection sets use the supplied full-resolution photos", a
 
       const metrics = await image.evaluate(element => {
         const rect = element.getBoundingClientRect();
+        const frame = element.parentElement;
+        const frameRect = frame.getBoundingClientRect();
+        const frameStyle = getComputedStyle(frame);
         const scale = Math.min(rect.width / element.naturalWidth, rect.height / element.naturalHeight);
         return {
           objectFit: getComputedStyle(element).objectFit,
+          frameWidth: frameRect.width,
+          frameHeight: frameRect.height,
+          imageWidth: rect.width,
+          imageHeight: rect.height,
+          frameBackground: frameStyle.backgroundColor,
+          frameBorder: frameStyle.borderTopWidth,
+          frameShadow: frameStyle.boxShadow,
           displayWidth: element.naturalWidth * scale,
           displayHeight: element.naturalHeight * scale,
           naturalWidth: element.naturalWidth,
@@ -87,6 +98,18 @@ test("the five named collection sets use the supplied full-resolution photos", a
         };
       });
       expect(metrics.objectFit).toBe("contain");
+      expect(metrics.frameHeight / metrics.frameWidth).toBeCloseTo(6 / 5, 2);
+      expect(metrics.imageWidth).toBeCloseTo(metrics.frameWidth, 2);
+      expect(metrics.imageHeight).toBeCloseTo(metrics.frameHeight, 2);
+      expect(metrics.frameBackground).toBe("rgba(0, 0, 0, 0)");
+      expect(metrics.frameBorder).toBe("0px");
+      expect(metrics.frameShadow).toBe("none");
+      if (firstPhotoBox) {
+        expect(Math.abs(metrics.frameWidth - firstPhotoBox.width)).toBeLessThan(0.5);
+        expect(Math.abs(metrics.frameHeight - firstPhotoBox.height)).toBeLessThan(0.5);
+      } else {
+        firstPhotoBox = { width: metrics.frameWidth, height: metrics.frameHeight };
+      }
       expect(metrics.naturalWidth).toBeGreaterThanOrEqual(metrics.displayWidth * metrics.dpr);
       expect(metrics.naturalHeight).toBeGreaterThanOrEqual(metrics.displayHeight * metrics.dpr);
     }
