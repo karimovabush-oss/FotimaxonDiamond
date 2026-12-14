@@ -4,7 +4,52 @@ import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 
 const footerLogo = readFileSync(new URL("../public/brand-full.png", import.meta.url));
+const heroSet = readFileSync(new URL("../public/images/hero-jewelry-set.png", import.meta.url));
 const screenshotDir = resolve("generated-artifacts/image-quality");
+
+test("homepage hero uses the supplied full-resolution jewelry set without cropping or upscaling", async ({ browser }) => {
+  expect(heroSet.readUInt32BE(16)).toBe(1199);
+  expect(heroSet.readUInt32BE(20)).toBe(1312);
+  expect(createHash("sha256").update(heroSet).digest("hex"))
+    .toBe("e5498dfee8c0a7f802c7749ed8d677ca69a677ab7191d238e315e2c9712d18f2");
+
+  for (const width of [320, 375, 390, 430, 1440]) {
+    const context = await browser.newContext({
+      baseURL: "http://127.0.0.1:4173",
+      viewport: { width, height: width === 1440 ? 900 : 844 },
+      deviceScaleFactor: 2,
+      reducedMotion: "reduce"
+    });
+    const page = await context.newPage();
+    await page.goto("/");
+    const image = page.locator(".hero-image");
+    await expect(image).toBeVisible();
+    await expect(image).toHaveAttribute("src", "/images/hero-jewelry-set.png");
+    await expect(image).toHaveJSProperty("naturalWidth", 1199);
+    await expect(image).toHaveJSProperty("naturalHeight", 1312);
+
+    const metrics = await image.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      const scale = Math.min(rect.width / element.naturalWidth, rect.height / element.naturalHeight);
+      return {
+        fetchPriority: element.fetchPriority,
+        objectFit: getComputedStyle(element).objectFit,
+        renderedImageWidth: element.naturalWidth * scale,
+        renderedImageHeight: element.naturalHeight * scale,
+        naturalWidth: element.naturalWidth,
+        naturalHeight: element.naturalHeight,
+        dpr: window.devicePixelRatio
+      };
+    });
+
+    expect(metrics.fetchPriority).toBe("high");
+    expect(metrics.objectFit).toBe("contain");
+    expect(metrics.naturalWidth).toBeGreaterThanOrEqual(metrics.renderedImageWidth * metrics.dpr);
+    expect(metrics.naturalHeight).toBeGreaterThanOrEqual(metrics.renderedImageHeight * metrics.dpr);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await context.close();
+  }
+});
 
 test("footer renders the original high-resolution logo sharply on desktop and mobile at 1x and 2x", async ({ browser }) => {
   expect(footerLogo.readUInt32BE(16)).toBe(1254);

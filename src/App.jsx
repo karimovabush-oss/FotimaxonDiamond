@@ -18,7 +18,7 @@ const CustomerPages = lazy(() => import("./customer/CustomerPages.jsx"));
 const AdminRoute = lazy(() => import("./customer/AdminRoute.jsx"));
 
 const photos = {
-  hero: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&crop=center&w=1400&h=1150&q=95",
+  hero: "/images/hero-jewelry-set.png",
   ring: "/images/dubai-ring.webp",
   necklace: "https://images.pexels.com/photos/32988525/pexels-photo-32988525.jpeg?auto=compress&cs=tinysrgb&w=1800",
   earrings: "/images/dubai-earrings-v3.webp",
@@ -621,7 +621,7 @@ function App() {
         <main>
           <section className="hero">
             <div className="hero-visual" aria-hidden="true">
-              <img className="hero-image" src={photos.hero} alt="" width="1400" height="1150" fetchpriority="high" decoding="async" />
+              <img className="hero-image" src={photos.hero} alt="" width="1199" height="1312" fetchpriority="high" decoding="async" />
             </div>
             <div className="hero-content page-gutter">
               <SectionEyebrow>{t.heroEyebrow}</SectionEyebrow>
