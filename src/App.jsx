@@ -19,11 +19,13 @@ const AdminRoute = lazy(() => import("./customer/AdminRoute.jsx"));
 
 const photos = {
   hero: "/images/hero-jewelry-set.png",
-  ring: "/images/dubai-ring.webp",
-  necklace: "https://images.pexels.com/photos/32988525/pexels-photo-32988525.jpeg?auto=compress&cs=tinysrgb&w=1800",
-  earrings: "/images/dubai-earrings-v3.webp",
-  bracelet: "/images/dubai-bracelet-v3.webp",
-  story: "https://images.pexels.com/photos/32988525/pexels-photo-32988525.jpeg?auto=compress&cs=tinysrgb&w=2400",
+  collections: [
+    { image: "/images/hero-jewelry-set.png", width: 1199, height: 1312 },
+    { image: "/images/collections/fleur-de-lune.png", width: 1199, height: 1312 },
+    { image: "/images/collections/infinity-diamond.png", width: 1086, height: 1448 },
+    { image: "/images/collections/eternal-glow.png", width: 1086, height: 1448 }
+  ],
+  story: "/images/collections/wild-luxe.png",
   watch: "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=1400&q=90",
   watchGold: "https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=1400&q=90"
 };
@@ -56,7 +58,12 @@ const i18n = {
     heroEyebrow: "ЮВЕЛИРНЫЙ МАГАЗИН В ТАШКЕНТЕ", heroTitle: "Искусство совершенства.", heroTitleEm: "Вечность в каждом бриллианте.",
     heroCopy: "Откройте мир исключительных ювелирных украшений, где каждая деталь создана для тех, кто ценит истинную роскошь.",
     heroButton: "ОТКРЫТЬ КАТАЛОГ", heroAbout: "О БРЕНДЕ", brandSlogan: "Создано, чтобы сиять.", scroll: "ПРОКРУТИТЬ",
-    editorialGroups: ["Бриллиантовая коллекция", "Dubai Diamond Collection", "Эксклюзивные украшения", "Signature Pieces"],
+    editorialGroups: ["ÉCLAT ROYAL", "FLEUR DE LUNE", "INFINITY DIAMOND", "ETERNAL GLOW"],
+    collectionSubtitles: ["Королевское сияние", "Цветок Луны", "Бесконечное сияние", "Вечное сияние"],
+    collectionLabel: "КОЛЛЕКЦИЯ",
+    collectionMaterial: "Золото 750 пробы и бриллианты",
+    wildLuxeName: "WILD LUXE", wildLuxeSubtitle: "Дикая роскошь",
+    wildLuxeImageAlt: "Комплект WILD LUXE: колье, серьги, браслет и кольцо.",
     intro: "Fotimaxon Diamond —", introEm: "искусство сиять ярче.",
     collectionEyebrow: "THE DUBAI DIAMOND EDIT", collectionTitle: "Коллекции", collectionTitleEm: "бриллиантового света",
     collectionCopy: "Выберите направление и откройте для себя мир Fotimaxon Diamond.",
@@ -113,7 +120,12 @@ const i18n = {
     heroEyebrow: "JEWELRY STORE IN TASHKENT", heroTitle: "The art of perfection.", heroTitleEm: "Eternity in every diamond.",
     heroCopy: "Discover exceptional jewellery, where every detail is made for those who recognize true luxury.",
     heroButton: "EXPLORE THE CATALOG", heroAbout: "ABOUT THE BRAND", brandSlogan: "Made to shine.", scroll: "SCROLL",
-    editorialGroups: ["Diamond Collection", "Dubai Diamond Collection", "Exclusive Jewelry", "Signature Pieces"],
+    editorialGroups: ["ÉCLAT ROYAL", "FLEUR DE LUNE", "INFINITY DIAMOND", "ETERNAL GLOW"],
+    collectionSubtitles: ["Royal Radiance", "Flower of the Moon", "Endless Brilliance", "Eternal Glow"],
+    collectionLabel: "COLLECTION",
+    collectionMaterial: "750 gold and diamonds",
+    wildLuxeName: "WILD LUXE", wildLuxeSubtitle: "Wild Luxury",
+    wildLuxeImageAlt: "WILD LUXE jewellery set with a necklace, earrings, bracelet and ring.",
     intro: "Fotimaxon Diamond —", introEm: "the art of shining brighter.",
     collectionEyebrow: "THE DUBAI DIAMOND EDIT", collectionTitle: "Collections of", collectionTitleEm: "brilliant light",
     collectionCopy: "Choose a category and discover the world of Fotimaxon Diamond.",
@@ -170,7 +182,12 @@ const i18n = {
     heroEyebrow: "TOSHKENTDAGI ZARGARLIK DO‘KONI", heroTitle: "Mukammallik san’ati.", heroTitleEm: "Har bir brilliantda abadiyat.",
     heroCopy: "Har bir detali haqiqiy hashamatni qadrlaydiganlar uchun yaratilgan betakror zargarlik buyumlari olamini kashf eting.",
     heroButton: "KATALOGNI OCHISH", heroAbout: "BREND HAQIDA", brandSlogan: "Porlash uchun yaratilgan.", scroll: "PASTGA",
-    editorialGroups: ["Brilliantlar kolleksiyasi", "Dubai Diamond Collection", "Eksklyuziv taqinchoqlar", "Signature Pieces"],
+    editorialGroups: ["ÉCLAT ROYAL", "FLEUR DE LUNE", "INFINITY DIAMOND", "ETERNAL GLOW"],
+    collectionSubtitles: ["Qirollik jilosi", "Oy guli", "Cheksiz porlash", "Abadiy jilo"],
+    collectionLabel: "KOLLEKSIYA",
+    collectionMaterial: "750 probali oltin va brilliantlar",
+    wildLuxeName: "WILD LUXE", wildLuxeSubtitle: "Yovvoyi hashamat",
+    wildLuxeImageAlt: "WILD LUXE taqinchoqlar to‘plami: marjon, ziraklar, bilaguzuk va uzuk.",
     intro: "Fotimaxon Diamond —", introEm: "yanada yorqin porlash san’ati.",
     collectionEyebrow: "THE DUBAI DIAMOND EDIT", collectionTitle: "Brilliant", collectionTitleEm: "jilosidagi kolleksiyalar",
     collectionCopy: "Yo‘nalishni tanlang va Fotimaxon Diamond olamini kashf eting.",
@@ -649,10 +666,10 @@ function App() {
             </div>
             <div className="collection-grid">
               {[
-                { name: t.editorialGroups[0], image: photos.ring, count: "01", note: typeLabel("Rings"), type: "Rings" },
-                { name: t.editorialGroups[1], image: photos.bracelet, count: "02", note: typeLabel("Bracelets"), type: "Bracelets" },
-                { name: t.editorialGroups[2], image: photos.earrings, count: "03", note: typeLabel("Earrings"), type: "Earrings" },
-                { name: t.editorialGroups[3], image: photos.necklace, count: "04", note: typeLabel("Necklaces"), type: "Necklaces" }
+                { name: t.editorialGroups[0], subtitle: t.collectionSubtitles[0], ...photos.collections[0], count: "01", type: "Rings" },
+                { name: t.editorialGroups[1], subtitle: t.collectionSubtitles[1], ...photos.collections[1], count: "02", type: "Bracelets" },
+                { name: t.editorialGroups[2], subtitle: t.collectionSubtitles[2], ...photos.collections[2], count: "03", type: "Earrings" },
+                { name: t.editorialGroups[3], subtitle: t.collectionSubtitles[3], ...photos.collections[3], count: "04", type: "Necklaces" }
               ].map((item, index) => (
                 <a
                   className="collection-card"
@@ -661,17 +678,20 @@ function App() {
                   style={{ "--reveal-delay": `${index * 65}ms` }}
                   onClick={(e) => { e.preventDefault(); setActiveCategory(item.type); goTo("catalog"); }}
                 >
-                  <div className="collection-image-wrap"><ResolutionAwareImage src={item.image} alt={item.name}
-                    placeholderLabel={t.photoUnavailable} width={700} height={900} loading="lazy" /></div>
-                  <div className="collection-meta"><div><span className="editorial-index">{item.count} / DEMONSTRATION</span><h3>{item.name}</h3><span>{item.note}</span></div><span className="collection-arrow"><ArrowUpRight size={19} /></span></div>
+                  <div className="collection-image-wrap"><ResolutionAwareImage src={item.image} alt={`${item.name} — ${item.subtitle}`}
+                    placeholderLabel={t.photoUnavailable} width={item.width} height={item.height} loading="lazy" /></div>
+                  <div className="collection-meta"><div><span className="editorial-index">{item.count} / {t.collectionLabel}</span><h3>{item.name}</h3><span className="collection-subtitle">{item.subtitle}</span><span className="collection-material">{t.collectionMaterial}</span></div><span className="collection-arrow"><ArrowUpRight size={19} /></span></div>
                 </a>
               ))}
             </div>
-            <p className="editorial-demo-note">{t.demo}</p>
           </section>
 
           <section className="story-section" id="about">
-            <div className="story-visual"><img src={photos.story} alt="Diamond jewellery" width="1000" height="1200" loading="lazy" decoding="async" /><div className="story-image-caption"><span>THE BEAUTY IS IN THE DETAILS</span><Diamond size={15} /></div></div>
+            <div className="story-visual">
+              <img src={photos.story} alt={t.wildLuxeImageAlt} width="1086" height="1448" loading="lazy" decoding="async" />
+              <div className="story-product-label"><span>{t.wildLuxeName}</span><strong>{t.wildLuxeSubtitle}</strong><small>{t.collectionMaterial}</small></div>
+              <div className="story-image-caption"><span>THE BEAUTY IS IN THE DETAILS</span><Diamond size={15} /></div>
+            </div>
             <div className="story-copy">
               <SectionEyebrow>{t.aboutEyebrow}</SectionEyebrow>
               <h2>{t.aboutTitle}<br /><em>{t.aboutTitleEm}</em></h2>
@@ -792,7 +812,11 @@ function App() {
       {page === "about" && (
         <main className="standalone-page about-page">
           <section className="story-section" id="about">
-            <div className="story-visual"><img src={photos.story} alt="Diamond jewellery" width="1000" height="1200" loading="lazy" decoding="async" /><div className="story-image-caption"><span>THE BEAUTY IS IN THE DETAILS</span><Diamond size={15} /></div></div>
+            <div className="story-visual">
+              <img src={photos.story} alt={t.wildLuxeImageAlt} width="1086" height="1448" loading="lazy" decoding="async" />
+              <div className="story-product-label"><span>{t.wildLuxeName}</span><strong>{t.wildLuxeSubtitle}</strong><small>{t.collectionMaterial}</small></div>
+              <div className="story-image-caption"><span>THE BEAUTY IS IN THE DETAILS</span><Diamond size={15} /></div>
+            </div>
             <div className="story-copy">
               <SectionEyebrow>{t.aboutEyebrow}</SectionEyebrow>
               <h1>{t.aboutTitle}<br /><em>{t.aboutTitleEm}</em></h1>
