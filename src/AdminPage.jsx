@@ -4,7 +4,7 @@ import {
   LockKeyhole, LogOut, Plus, Search, Save, X
 } from "lucide-react";
 import {
-  observeAdmin, loginAdmin, logoutAdmin, loadAdminProducts, saveAdminProduct
+  observeAdmin, loginAdmin, requestAdminPasswordReset, logoutAdmin, loadAdminProducts, saveAdminProduct
 } from "./lib/firebaseCatalog.js";
 import { getProductImageUrlIssue, isPublicProductImageUrl, productInputSchema } from "../shared/productSchema.js";
 import {
@@ -41,6 +41,7 @@ export default function AdminPage({ language = "ru", categories = [], typeLabel 
   stringsRef.current = t;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const emailInputRef = useRef(null);
   const [products, setProducts] = useState([]);
   const [form, setForm] = useState(EMPTY_FORM);
   const [formOpen, setFormOpen] = useState(false);
@@ -337,10 +338,22 @@ export default function AdminPage({ language = "ru", categories = [], typeLabel 
   async function submitLogin(event) {
     event.preventDefault();
     if (busy) return;
-    setBusy(true); setError("");
+    setBusy(true); setError(""); setNotice("");
     try { await loginAdmin(email.trim(), password); }
     catch { setError(t.loginError); }
     finally { setPassword(""); setBusy(false); }
+  }
+  async function sendAdminReset() {
+    if (busy || !emailInputRef.current?.reportValidity()) return;
+    setBusy(true); setError(""); setNotice(""); setPassword("");
+    try {
+      await requestAdminPasswordReset(email);
+      setNotice(t.resetSent);
+    } catch {
+      setError(t.resetError);
+    } finally {
+      setBusy(false);
+    }
   }
   async function logout() {
     if (busy) return;
@@ -380,10 +393,14 @@ export default function AdminPage({ language = "ru", categories = [], typeLabel 
         <form className="admin-login-card" onSubmit={submitLogin}>
           <div className="admin-login-icon"><LockKeyhole size={20} aria-hidden="true" /></div>
           <h2>{t.loginTitle}</h2>
-          <label>{t.email}<input type="email" autoComplete="username" value={email}
+          <label>{t.email}<input ref={emailInputRef} type="email" autoComplete="username" value={email}
             onChange={event => setEmail(event.target.value)} required /></label>
           <label>{t.password}<input type="password" autoComplete="current-password" value={password}
             onChange={event => setPassword(event.target.value)} required /></label>
+          <button className="admin-password-reset" type="button" onClick={sendAdminReset} disabled={busy}>
+            {t.forgotPassword}
+          </button>
+          {notice && <p className="admin-notice" role="status">{notice}</p>}
           {error && <p className="admin-error" role="alert">{error}</p>}
           <button className="admin-button admin-button--primary" type="submit" disabled={busy}>
             <LockKeyhole size={16} aria-hidden="true" />{busy ? t.loading : t.login}

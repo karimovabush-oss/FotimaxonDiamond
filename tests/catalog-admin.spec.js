@@ -54,6 +54,20 @@ test("map chooser is localized and fits a phone viewport", async ({ page }) => {
   await page.keyboard.press("Escape");
 });
 
+test("admin password reset keeps account existence private", async ({ page }) => {
+  await page.goto("/#/admin");
+  await expect(page.getByRole("heading", { name: "Вход администратора" })).toBeVisible();
+  const email = page.getByLabel("Email", { exact: true });
+  const resetButton = page.getByRole("button", { name: "Забыли пароль?" });
+  const expectedMessage = "Если аккаунт с таким адресом существует, инструкция по сбросу отправлена на почту.";
+
+  for (const address of [process.env.PLAYWRIGHT_ADMIN_USERNAME, "missing-admin@example.test"]) {
+    await email.fill(address);
+    await resetButton.click();
+    await expect(page.locator(".admin-login-card .admin-notice")).toHaveText(expectedMessage);
+  }
+});
+
 test("Firebase admin login, create, edit, stock and publication changes preserve the catalog", async ({ page }) => {
   await signInAdmin(page);
   await expect(page.locator(".admin-product-row")).toHaveCount(13);

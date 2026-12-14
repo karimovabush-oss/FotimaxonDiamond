@@ -1,7 +1,9 @@
 import {
   collection, doc, getDocFromServer, getDocsFromServer, serverTimestamp, writeBatch
 } from "firebase/firestore";
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import {
+  onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut
+} from "firebase/auth";
 import { firebaseConfigured, getFirebase } from "./firebase.js";
 import { getFirebaseAuth } from "./firebaseAuth.js";
 import { productInputSchema } from "../../shared/productSchema.js";
@@ -68,6 +70,16 @@ export async function loginAdmin(email, password) {
   } catch (error) {
     await signOut(auth);
     throw error;
+  }
+}
+
+export async function requestAdminPasswordReset(email) {
+  const normalizedEmail = String(email || "").trim();
+  if (!normalizedEmail) throw new Error("EMAIL_REQUIRED");
+  try {
+    await sendPasswordResetEmail(getFirebaseAuth(), normalizedEmail);
+  } catch (error) {
+    if (error?.code !== "auth/user-not-found") throw error;
   }
 }
 

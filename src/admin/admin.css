@@ -106,6 +106,19 @@
 .admin-field textarea { min-height: 86px; resize: vertical; line-height: 1.5; }
 .admin-login-card input::placeholder, .admin-field input::placeholder { color: #62665d; }
 .admin-login-card .admin-button { width: 100%; margin-top: 21px; }
+.admin-password-reset {
+  justify-self: start;
+  padding: 0;
+  color: var(--admin-forest);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.admin-password-reset:focus-visible { outline: 2px solid var(--admin-gold); outline-offset: 3px; }
+.admin-password-reset:disabled { opacity: .6; cursor: wait; }
 
 .admin-workspace { padding-top: 4px; }
 .admin-workspace-top {

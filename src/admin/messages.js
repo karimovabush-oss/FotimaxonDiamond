@@ -9,6 +9,9 @@ const ru = {
   unavailableBody: "Не удалось связаться с кабинетом. Попробуйте позже или обратитесь к руководителю.",
   loginTitle: "Вход администратора", email: "Email", password: "Пароль",
   login: "Войти", loginError: "Не удалось войти. Проверьте данные или попробуйте позже.",
+  forgotPassword: "Забыли пароль?",
+  resetSent: "Если аккаунт с таким адресом существует, инструкция по сбросу отправлена на почту.",
+  resetError: "Не удалось отправить инструкцию. Проверьте адрес и попробуйте ещё раз.",
   accessDenied: "У этой учётной записи нет доступа к кабинету.",
   loadError: "Не удалось загрузить изделия. Проверьте соединение и попробуйте снова.",
   logout: "Выйти", add: "Добавить изделие", all: "Все изделия", inStock: "В наличии",
@@ -58,6 +61,9 @@ const enAccess = {
   unavailable: "Catalog management is temporarily unavailable.",
   unavailableBody: "The cabinet could not be reached. Try again later or contact the store manager.",
   loginTitle: "Administrator sign in", email: "Email", password: "Password", login: "Sign in",
+  forgotPassword: "Forgot password?",
+  resetSent: "If an account exists for this address, password reset instructions have been emailed.",
+  resetError: "Could not send instructions. Check the address and try again.",
   loginError: "Sign-in failed. Check the credentials or try again later.",
   accessDenied: "This account does not have cabinet access."
 };
@@ -71,6 +77,9 @@ const uzAccess = {
   unavailable: "Katalogni boshqarish vaqtincha ishlamayapti",
   unavailableBody: "Kabinetga ulanib bo‘lmadi. Keyinroq urinib ko‘ring yoki do‘kon rahbariga murojaat qiling.",
   loginTitle: "Administrator kirishi", email: "Email", password: "Parol", login: "Kirish",
+  forgotPassword: "Parolni unutdingizmi?",
+  resetSent: "Agar bu manzilga hisob bog‘langan bo‘lsa, parolni tiklash yo‘riqnomasi yuborildi.",
+  resetError: "Yo‘riqnomani yuborib bo‘lmadi. Manzilni tekshirib, qayta urinib ko‘ring.",
   loginError: "Kirish amalga oshmadi. Ma’lumotlarni tekshiring yoki keyinroq urinib ko‘ring.",
   accessDenied: "Bu hisob kabinetga kira olmaydi."
 };
